@@ -7324,19 +7324,19 @@ function buildCorporateInvoiceHTML(s) {
   return `
     <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;color:#0a1d37;background:#ffffff;">
       <div style="height:5px;background:linear-gradient(90deg,#0a1d37 0%,#1d4ed8 60%,#38bdf8 100%);"></div>
-      <div style="background:linear-gradient(135deg,#07162b 0%,#0f2b4e 100%);color:#ffffff;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:14px;">
+            <div style="background:#ffffff;color:#0a1d37;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:2px solid #0a1d37;">
         <div style="display:flex;align-items:center;gap:13px;">
-          ${(s.optLogo && logoSrc) ? `<img src="${logoSrc}" style="height:52px;max-width:108px;object-fit:contain;background:#ffffff;padding:4px 6px;border-radius:7px;" />` : ''}
+          ${(s.optLogo && logoSrc) ? `<img src="${logoSrc}" style="height:52px;max-width:108px;object-fit:contain;padding:2px;" />` : ''}
           <div>
-            <div style="font-size:18px;font-weight:900;letter-spacing:0.4px;">${esc(s.companyName.toUpperCase())}</div>
-            ${s.companyAddress ? `<div style="font-size:11px;color:#cbd5e1;margin-top:2px;max-width:320px;line-height:1.35;">${esc(s.companyAddress)}</div>` : ''}
-            ${s.companyGstin ? `<div style="font-size:11px;color:#7dd3fc;font-weight:700;margin-top:3px;">GSTIN: ${esc(s.companyGstin)}</div>` : ''}
+            <div style="font-size:18px;font-weight:900;letter-spacing:0.4px;color:#0a1d37;">${esc(s.companyName.toUpperCase())}</div>
+            ${s.companyAddress ? `<div style="font-size:11px;color:#475569;margin-top:2px;max-width:320px;line-height:1.35;">${esc(s.companyAddress)}</div>` : ''}
+            ${s.companyGstin ? `<div style="font-size:11px;color:#1d4ed8;font-weight:700;margin-top:3px;">GSTIN: ${esc(s.companyGstin)}</div>` : ''}
           </div>
         </div>
         <div style="text-align:right;flex-shrink:0;">
-          <div style="display:inline-block;padding:4px 10px;border-radius:5px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.45);font-size:15px;font-weight:900;letter-spacing:0.8px;color:#ffffff;">${esc(s.docTitle.toUpperCase())}</div>
-          <div style="font-size:11.5px;color:#cbd5e1;margin-top:6px;">No: <strong style="color:#fff;">${esc(s.invNo)}</strong></div>
-          <div style="font-size:11px;color:#93c5fd;">Date: ${esc(s.invDate)}</div>
+          <div style="display:inline-block;padding:4px 10px;border-radius:5px;background:#ffffff;border:1.5px solid #0a1d37;font-size:15px;font-weight:900;letter-spacing:0.8px;color:#0a1d37;">${esc(s.docTitle.toUpperCase())}</div>
+          <div style="font-size:11.5px;color:#334155;margin-top:6px;">No: <strong style="color:#0a1d37;">${esc(s.invNo)}</strong></div>
+          <div style="font-size:11px;color:#475569;">Date: ${esc(s.invDate)}</div>
         </div>
       </div>
 
@@ -7428,42 +7428,39 @@ exportCustomInvoicePDF = function() {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
-  // Top Royal Accent Strip + Corporate Navy Banner
-  doc.setFillColor(29, 78, 216);
-  doc.rect(0, 0, 210, 2.8, 'F');
-  doc.setFillColor(10, 29, 55);
-  doc.rect(0, 2.8, 210, 34, 'F');
-  doc.setFillColor(56, 189, 248);
-  doc.rect(0, 36.8, 210, 0.8, 'F');
+   // Clean White Header with Bottom Divider Line
+  doc.setDrawColor(10, 29, 55);
+  doc.setLineWidth(0.6);
+  doc.line(14, 37, 196, 37);
 
-  const logoOff = s.optLogo ? drawBrandLogoPdf(doc, 12, 8.5, 20, 20) : 0;
+  const logoOff = s.optLogo ? drawBrandLogoPdf(doc, 14, 8.5, 20, 20) : 0;
   const tx = 14 + logoOff;
-  doc.setTextColor(255, 255, 255);
+  doc.setTextColor(10, 29, 55);
   doc.setFontSize(15);
   doc.setFont('helvetica', 'bold');
   doc.text(s.companyName.toUpperCase(), tx, 15.5);
   doc.setFontSize(8.3);
   doc.setFont('helvetica', 'normal');
-  doc.setTextColor(203, 213, 225);
+  doc.setTextColor(71, 85, 105);
   if (s.companyAddress) doc.text(doc.splitTextToSize(s.companyAddress, 94), tx, 21);
   if (s.companyGstin) {
-    doc.setTextColor(125, 211, 252);
+    doc.setTextColor(29, 78, 216);
     doc.setFont('helvetica', 'bold');
     doc.text('GSTIN: ' + s.companyGstin, tx, 31.5);
   }
 
-  // Right Document Title Pill
-  doc.setFillColor(22, 54, 97);
-  doc.setDrawColor(56, 189, 248);
-  doc.roundedRect(142, 8.5, 55, 10.5, 1.5, 1.5, 'FD');
-  doc.setTextColor(255, 255, 255);
+  // Right Document Title Box (No Fill)
+  doc.setDrawColor(10, 29, 55);
+  doc.setLineWidth(0.4);
+  doc.roundedRect(142, 8.5, 54, 10.5, 1.5, 1.5, 'S');
+  doc.setTextColor(10, 29, 55);
   doc.setFontSize(11.5);
   doc.setFont('helvetica', 'bold');
-  doc.text(s.docTitle.toUpperCase(), 169.5, 15.2, { align: 'center' });
+  doc.text(s.docTitle.toUpperCase(), 169, 15.2, { align: 'center' });
   doc.setFontSize(8.5);
   doc.setFont('helvetica', 'normal');
-  doc.text('No: ' + s.invNo, 197, 25, { align: 'right' });
-  doc.text('Date: ' + s.invDate, 197, 30.5, { align: 'right' });
+  doc.text('No: ' + s.invNo, 196, 25, { align: 'right' });
+  doc.text('Date: ' + s.invDate, 196, 30.5, { align: 'right' });
 
   // Customer & Reference Cards (LEFT / RIGHT Placement)
   const custX = s.custPos === 'RIGHT' ? 110 : 14;
