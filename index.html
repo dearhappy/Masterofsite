@@ -378,9 +378,17 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
   .print-table th { background: #E2E8F0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .print-sigs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 42px; text-align: center; page-break-inside: avoid; }
   .print-sig-line { border-top: 1px solid #334155; padding-top: 6px; font-weight: 600; font-size: 11px; }
-  .print-footer { margin-top: 20px; font-size: 9.5px; color: #475569; border-top: 1px solid #CBD5E1; padding-top: 6px; display: flex; justify-content: space-between; }
+  .print-footer { margin-top: 18px; font-size: 9.5px; color: #475569; border-top: 1px solid #CBD5E1; padding-top: 6px; display: flex; justify-content: space-between; }
+  .print-kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+  .print-kpi { border: 1px solid #CBD5E1; border-left: 3px solid #0D9488; padding: 6px 8px; background: #F8FAFC !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .print-photo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 10px 0; page-break-inside: avoid; }
+  .print-photo-card { border: 1px solid #CBD5E1; border-radius: 6px; padding: 8px; }
+  .print-photo-card img { width: 100%; max-height: 170px; object-fit: cover; border-radius: 4px; margin-top: 6px; }
+  .inv-box-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .inv-box { border: 1px solid #CBD5E1; border-radius: 6px; padding: 10px 12px; background: #F8FAFC !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 </style>
+<style id="dynamic-page-style">@page { size: A4 portrait; margin: 10mm; }</style>
 </head>
 <body>
 
@@ -418,7 +426,7 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
       </div>
       <div class="login-footer-row">
         <button type="button" class="link-btn" id="forgot-pin-btn">Forgot PIN?</button>
-        <button type="button" class="link-btn" id="server-cfg-btn">Server Configuration</button>
+        <span>Enterprise Secured Session</span>
       </div>
     </form>
   </div>
@@ -499,6 +507,8 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
     billingData: null,
     isOnline: navigator.onLine,
     syncStats: { synced: 0, pending: 0, failed: 0 },
+    activeShift: null,
+    lockedWorkers: {},
     deviceId: localStorage.getItem('mos_device_id') || ('DEV-' + Math.random().toString(36).slice(2, 10).toUpperCase())
   };
   localStorage.setItem('mos_device_id', STATE.deviceId);
@@ -751,6 +761,17 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
   // ==========================================================================
   // 4. BRANDING ENGINE (WHITE-LABEL DYNAMIC APPLICATION)
   // ==========================================================================
+  function normalizeLogoUrl(url) {
+    var s = String(url || '').trim();
+    if (!s) return '';
+    if (s.indexOf('data:image/') === 0) return s;
+    var m1 = s.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+    if (m1 && m1[1]) return 'https://lh3.googleusercontent.com/d/' + m1[1];
+    var m2 = s.match(/drive\.google\.com\/(?:open|uc)\?.*id=([a-zA-Z0-9_-]+)/);
+    if (m2 && m2[1]) return 'https://lh3.googleusercontent.com/d/' + m2[1];
+    return s;
+  }
+
   function applyBranding(cfg) {
     if (!cfg) return;
     if (cfg.PRIMARY_COLOR) document.documentElement.style.setProperty('--brand-primary', cfg.PRIMARY_COLOR);
@@ -758,7 +779,7 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
 
     var appName = cfg.APP_NAME || 'MASTER OF SITE';
     var compName = cfg.COMPANY_NAME || 'Enterprise Industrial Operations';
-    document.title = appName + ' — ' + compName;
+    document.title = appName + ' - ' + compName;
 
     var elLoginTitle = document.getElementById('login-app-title');
     var elLoginComp = document.getElementById('login-company-name');
@@ -769,13 +790,50 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
     if (elSideTitle) elSideTitle.textContent = appName;
     if (elSideComp) elSideComp.textContent = compName;
 
-    if (cfg.COMPANY_LOGO_URL) {
-      var imgHtml = '<img src="' + esc(cfg.COMPANY_LOGO_URL) + '" alt="Logo">';
-      var lb = document.getElementById('login-logo-box');
-      var sb = document.getElementById('sidebar-logo');
+    var logoUrl = normalizeLogoUrl(cfg.COMPANY_LOGO_URL || '');
+    cfg.COMPANY_LOGO_URL = logoUrl;
+    var lb = document.getElementById('login-logo-box');
+    var sb = document.getElementById('sidebar-logo');
+    if (logoUrl) {
+      var imgHtml = '<img src="' + esc(logoUrl) + '" referrerpolicy="no-referrer" alt="Company Logo" style="width:100%;height:100%;object-fit:contain;background:#FFF;" onerror="this.style.display=\'none\';">';
       if (lb) lb.innerHTML = imgHtml;
       if (sb) sb.innerHTML = imgHtml;
+    } else {
+      if (sb) sb.textContent = appName.slice(0, 2).toUpperCase();
     }
+  }
+
+  var PROD_NORMS = {
+    'SCAFFOLDING::ERECTION': 25, 'SCAFFOLDING::MODIFICATION': 18, 'SCAFFOLDING::DISMANTLING': 35, 'SCAFFOLDING::DEFAULT': 25,
+    'PAINTING::SURFACE PREPARATION': 45, 'PAINTING::GRIT BLASTING SA 2.5': 40, 'PAINTING::PRIMER COAT': 55, 'PAINTING::DEFAULT': 45,
+    'ROOF_SHEETING::ROOF SHEETING': 35, 'ROOF_SHEETING::WALL CLADDING': 30, 'ROOF_SHEETING::DEFAULT': 35,
+    'CIVIL_WORK::EXCAVATION': 8, 'CIVIL_WORK::PCC': 6, 'CIVIL_WORK::RCC M10-M30': 4, 'CIVIL_WORK::REINFORCEMENT STEEL': 0.25, 'CIVIL_WORK::DEFAULT': 6
+  };
+  function getProdNorm(trade, workNature) {
+    var t = String(trade || '').toUpperCase();
+    var w = String(workNature || '').toUpperCase();
+    return PROD_NORMS[t + '::' + w] || PROD_NORMS[t + '::DEFAULT'] || 20;
+  }
+
+  function numberToIndianWords(num) {
+    var n = Math.round(Number(num) || 0);
+    if (n === 0) return 'Zero Rupees Only';
+    var ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
+      'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+    var tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+    function two(x) { return x < 20 ? ones[x] : (tens[Math.floor(x / 10)] + (x % 10 ? ' ' + ones[x % 10] : '')); }
+    function three(x) { return (x >= 100 ? ones[Math.floor(x / 100)] + ' Hundred' + (x % 100 ? ' ' : '') : '') + two(x % 100); }
+    var parts = [];
+    if (Math.floor(n / 10000000) > 0) { parts.push(two(Math.floor(n / 10000000)) + ' Crore'); n %= 10000000; }
+    if (Math.floor(n / 100000) > 0) { parts.push(two(Math.floor(n / 100000)) + ' Lakh'); n %= 100000; }
+    if (Math.floor(n / 1000) > 0) { parts.push(two(Math.floor(n / 1000)) + ' Thousand'); n %= 1000; }
+    if (n > 0) parts.push(three(n));
+    return 'Rupees ' + parts.join(' ') + ' Only';
+  }
+
+  function setPrintOrientation(orientation) {
+    var st = document.getElementById('dynamic-page-style');
+    if (st) st.textContent = '@page { size: A4 ' + (orientation === 'landscape' ? 'landscape' : 'portrait') + '; margin: ' + (orientation === 'landscape' ? '8mm' : '10mm') + '; }';
   }
 
   // ==========================================================================
@@ -1010,6 +1068,127 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
     triggerBlobDownload(blob, filename);
   }
 
+  /**
+   * Genuine Zero-Dependency OOXML PowerPoint (.pptx) Generator
+   * Generates a real widescreen 16:9 corporate presentation with Admin branding.
+   */
+  function buildZipBlob(files, mimeType) {
+    var enc = new TextEncoder();
+    var localParts = [], centralParts = [], offset = 0;
+    files.forEach(function (f) {
+      var nameBytes = enc.encode(f.name);
+      var dataBytes = enc.encode(f.data);
+      var crc = crc32(dataBytes);
+      var lhdr = new Uint8Array(30 + nameBytes.length);
+      var lv = new DataView(lhdr.buffer);
+      lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true);
+      lv.setUint32(14, crc, true); lv.setUint32(18, dataBytes.length, true);
+      lv.setUint32(22, dataBytes.length, true); lv.setUint16(26, nameBytes.length, true);
+      lhdr.set(nameBytes, 30); localParts.push(lhdr, dataBytes);
+
+      var chdr = new Uint8Array(46 + nameBytes.length);
+      var cv = new DataView(chdr.buffer);
+      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+      cv.setUint32(16, crc, true); cv.setUint32(20, dataBytes.length, true);
+      cv.setUint32(24, dataBytes.length, true); cv.setUint16(28, nameBytes.length, true);
+      cv.setUint32(42, offset, true); chdr.set(nameBytes, 46); centralParts.push(chdr);
+      offset += lhdr.length + dataBytes.length;
+    });
+    var cdSize = centralParts.reduce(function (s, p) { return s + p.length; }, 0);
+    var eocd = new Uint8Array(22);
+    var ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true); ev.setUint32(12, cdSize, true); ev.setUint32(16, offset, true);
+    return new Blob(localParts.concat(centralParts, [eocd]), { type: mimeType });
+  }
+
+  function exportCorporatePptx(filename, deckTitle, slidesData) {
+    var cfg = (STATE.bootstrap && STATE.bootstrap.config) || {};
+    var primaryHex = String(cfg.PRIMARY_COLOR || '#0B1528').replace('#', '').toUpperCase();
+    var accentHex = String(cfg.ACCENT_COLOR || '#0D9488').replace('#', '').toUpperCase();
+    var company = cfg.COMPANY_NAME || 'MASTER OF SITE';
+
+    function makeSlideXml(title, subtitle, bullets, isCover) {
+      var bg = isCover ? primaryHex : 'FFFFFF';
+      var titleColor = isCover ? 'FFFFFF' : primaryHex;
+      var bodyColor = isCover ? 'CBD5E1' : '1E293B';
+      var paras = (bullets || []).map(function (b) {
+        return '<a:p><a:pPr marL="228600" indent="-228600"><a:buChar char="•"/></a:pPr>' +
+          '<a:r><a:rPr lang="en-US" sz="1600"><a:solidFill><a:srgbClr val="' + bodyColor + '"/></a:solidFill></a:rPr>' +
+          '<a:t>' + xmlEsc(b) + '</a:t></a:r></a:p>';
+      }).join('');
+      return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">' +
+        '<p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="' + bg + '"/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree>' +
+        '<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>' +
+        // Top accent bar
+        '<p:sp><p:nvSpPr><p:cNvPr id="2" name="AccentBar"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>' +
+        '<p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="12192000" cy="140000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="' + accentHex + '"/></a:solidFill></p:spPr></p:sp>' +
+        // Title
+        '<p:sp><p:nvSpPr><p:cNvPr id="3" name="Title"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>' +
+        '<p:spPr><a:xfrm><a:off x="550000" y="' + (isCover ? '1900000' : '420000') + '"/><a:ext cx="11000000" cy="800000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>' +
+        '<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US" sz="' + (isCover ? '3600' : '2400') + '" b="1"><a:solidFill><a:srgbClr val="' + titleColor + '"/></a:solidFill></a:rPr><a:t>' + xmlEsc(title) + '</a:t></a:r></a:p></p:txBody></p:sp>' +
+        // Subtitle
+        '<p:sp><p:nvSpPr><p:cNvPr id="4" name="Sub"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>' +
+        '<p:spPr><a:xfrm><a:off x="550000" y="' + (isCover ? '2800000' : '1150000') + '"/><a:ext cx="11000000" cy="500000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>' +
+        '<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US" sz="1600"><a:solidFill><a:srgbClr val="' + accentHex + '"/></a:solidFill></a:rPr><a:t>' + xmlEsc(subtitle || '') + '</a:t></a:r></a:p></p:txBody></p:sp>' +
+        // Body bullets
+        (paras ? '<p:sp><p:nvSpPr><p:cNvPr id="5" name="Body"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>' +
+          '<p:spPr><a:xfrm><a:off x="550000" y="' + (isCover ? '3600000' : '1750000') + '"/><a:ext cx="11000000" cy="4400000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>' +
+          '<p:txBody><a:bodyPr wrap="square"/><a:lstStyle/>' + paras + '</p:txBody></p:sp>' : '') +
+        // Footer
+        '<p:sp><p:nvSpPr><p:cNvPr id="6" name="Footer"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>' +
+        '<p:spPr><a:xfrm><a:off x="550000" y="6400000"/><a:ext cx="11000000" cy="300000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>' +
+        '<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US" sz="1000"><a:solidFill><a:srgbClr val="64748B"/></a:solidFill></a:rPr><a:t>' + xmlEsc(company + ' | ' + deckTitle + ' | ' + todayStr()) + '</a:t></a:r></a:p></p:txBody></p:sp>' +
+        '</p:spTree></p:cSld></p:sld>';
+    }
+
+    var allSlides = [{ title: deckTitle, subtitle: company + ' — Corporate Report (' + todayStr() + ')', bullets: ['Prepared By: ' + (STATE.user ? STATE.user.fullName : ''), cfg.COMPANY_TAGLINE || 'MASTER OF SITE Enterprise Platform'], isCover: true }].concat(slidesData);
+    var files = [];
+    var ctOverrides = '<Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>';
+    var presRels = '';
+    var sldIdLst = '';
+
+    allSlides.forEach(function (s, idx) {
+      var n = idx + 1;
+      ctOverrides += '<Override PartName="/ppt/slides/slide' + n + '.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>';
+      presRels += '<Relationship Id="rId' + n + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide' + n + '.xml"/>';
+      sldIdLst += '<p:sldId id="' + (255 + n) + '" r:id="rId' + n + '"/>';
+      files.push({ name: 'ppt/slides/slide' + n + '.xml', data: makeSlideXml(s.title, s.subtitle, s.bullets, !!s.isCover) });
+    });
+
+    files.unshift(
+      { name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' + ctOverrides + '</Types>' },
+      { name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/></Relationships>' },
+      { name: 'ppt/presentation.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:presentation xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:sldIdLst>' + sldIdLst + '</p:sldIdLst><p:sldSz cx="12192000" cy="6858000"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>' },
+      { name: 'ppt/_rels/presentation.xml.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + presRels + '</Relationships>' }
+    );
+
+    var blob = buildZipBlob(files, 'application/vnd.openxmlformats-officedocument.presentationml.presentation');
+    triggerBlobDownload(blob, filename);
+  }
+
+  function shareCheckInWhatsApp(ci) {
+    var cfg = (STATE.bootstrap && STATE.bootstrap.config) || {};
+    var details = [];
+    try { details = typeof ci.WORKER_DETAILS_JSON === 'string' ? JSON.parse(ci.WORKER_DETAILS_JSON || '[]') : (ci.WORKER_DETAILS || []); } catch (e) {}
+    var mpLines = details.length
+      ? details.map(function (w, idx) { return (idx + 1) + '. ' + w.NAME + ' | ' + (w.DESIGNATION || w.SKILL_CATEGORY) + ' | Emp/Gate ID: ' + (w.GATE_ID || '-'); })
+      : [ci.MANPOWER_NAMES || 'No individual worker names listed'];
+    var text = [
+      '*' + (cfg.COMPANY_NAME || 'MASTER OF SITE') + ' — SITE CHECK-IN REPORT*',
+      'Date: ' + String(ci.DATE || todayStr()).slice(0, 10) + ' | Shift: ' + (ci.SHIFT || '-'),
+      'Check-In Time: ' + (ci.CHECK_IN_TIME || '-') + (ci.CHECK_OUT_TIME ? ' | Check-Out: ' + ci.CHECK_OUT_TIME : ''),
+      'Supervisor: ' + (ci.SUPERVISOR_NAME || (STATE.user && STATE.user.fullName) || '-'),
+      'Project: ' + lookupProjectName(ci.PROJECT_ID),
+      'Site: ' + lookupSiteName(ci.SITE_ID) + (ci.AREA_UNIT ? ' | Area: ' + ci.AREA_UNIT : ''),
+      'Trade: ' + (ci.TRADE || '-'),
+      'Manpower Strength: Skilled ' + (ci.SKILLED_COUNT || 0) + ' + Helpers ' + (ci.HELPER_COUNT || 0) + ' = Total ' + (ci.TOTAL_MANPOWER || 0),
+      '*Deployed Manpower List:*'
+    ].concat(mpLines).join('\n');
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+  }
+
   function lookupProjectName(pid) {
     var list = (STATE.bootstrap && STATE.bootstrap.projects) || [];
     var f = list.find(function (p) { return String(p.PROJECT_ID) === String(pid); });
@@ -1023,48 +1202,74 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
   }
 
   function printBrandedDprReport(records, title) {
+    setPrintOrientation('landscape');
     var cfg = (STATE.bootstrap && STATE.bootstrap.config) || {};
+    var logo = normalizeLogoUrl(cfg.COMPANY_LOGO_URL || '');
+    var totSk = 0, totHp = 0, totMp = 0, totOut = 0, totMd = 0;
+    var stdH = Number(cfg.STANDARD_SHIFT_HOURS || 8) || 8;
+
     var rowsHtml = records.map(function (r, idx) {
       var desc = r.JOB_TYPE || r.WORK_STAGE || r.WORK_ACTIVITY || r.CIVIL_CATEGORY || '-';
       var loc = r.AREA_UNIT || r.AREA_GRID || r.SHED_BAY || r.EQUIPMENT_LINE || '-';
+      var sk = Number(r.SKILLED_COUNT) || 0;
+      var hp = Number(r.HELPER_COUNT) || 0;
+      var mp = Number(r.TOTAL_MANPOWER) || (sk + hp);
+      var dur = Number(r.DURATION_HRS) || stdH;
+      var md = (mp * dur) / stdH;
+      var out = Number(r.OUTPUT_QTY) || 0;
+      totSk += sk; totHp += hp; totMp += mp; totOut += out; totMd += md;
+      var dims = r.TRADE === 'SCAFFOLDING'
+        ? (r.SHAPE === 'CYLINDER' ? ('Ø' + (r.DIM_EXTRA_M || 0) + ' × H' + (r.DIM_H_M || 0)) : (r.SHAPE === 'FRUSTUM' ? ('D1:' + (r.DIM_D1_M || 0) + '/D2:' + (r.DIM_D2_M || 0) + ' × H' + (r.DIM_H_M || 0)) : ((r.DIM_L_M || 0) + '×' + (r.DIM_W_M || 0) + '×' + (r.DIM_H_M || 0)))) + ' × ' + (r.NOS || 1)
+        : ((r.DIM_L_M || 0) + '×' + (r.DIM_W_M || r.DIM_W_OR_OD_M || r.EFFECTIVE_WIDTH_M || 0) + ' × ' + (r.NOS || 1));
+      var norm = getProdNorm(r.TRADE, desc);
+      var eff = norm > 0 ? Math.round(((Number(r.PRODUCTIVITY) || 0) / norm) * 100) : 0;
       return '<tr>' +
         '<td>' + (idx + 1) + '</td>' +
-        '<td>' + esc(String(r.DATE || '').slice(0, 10)) + '</td>' +
+        '<td>' + esc(String(r.DATE || '').slice(0, 10)) + '<br><small>' + esc(r.SHIFT || '') + '</small></td>' +
         '<td>' + esc(lookupProjectName(r.PROJECT_ID)) + '<br><small>' + esc(lookupSiteName(r.SITE_ID)) + '</small></td>' +
-        '<td>' + esc(r.TRADE) + '</td>' +
-        '<td>' + esc(desc) + ' · ' + esc(loc) + (r.TAG_NO ? ' [' + esc(r.TAG_NO) + ']' : '') + '</td>' +
+        '<td><strong>' + esc(r.TRADE) + '</strong><br><small>' + esc(desc) + '</small></td>' +
+        '<td>' + esc(loc) + (r.TAG_NO ? '<br><small>Tag: ' + esc(r.TAG_NO) + '</small>' : '') + (r.ELEVATION ? ' <small>El:' + esc(r.ELEVATION) + '</small>' : '') + '</td>' +
+        '<td>' + esc(dims) + '<br><small>' + esc(r.MEASUREMENT_METHOD || r.SURFACE_TYPE || '') + '</small></td>' +
         '<td>' + esc(r.SUPERVISOR_NAME || '-') + '</td>' +
-        '<td style="text-align:right">' + fmtNum(r.SKILLED_COUNT, 0) + ' / ' + fmtNum(r.HELPER_COUNT, 0) + ' (' + fmtNum(r.TOTAL_MANPOWER, 0) + ')</td>' +
-        '<td style="text-align:right"><strong>' + fmtNum(r.OUTPUT_QTY, 3) + '</strong> ' + esc(r.OUTPUT_UNIT || '') + '</td>' +
-        '<td style="text-align:right">' + fmtNum(r.PRODUCTIVITY, 2) + '</td>' +
-        '<td>' + esc(r.STATUS || 'COMPLETED') + '</td>' +
+        '<td style="text-align:right">' + sk + '</td>' +
+        '<td style="text-align:right">' + hp + '</td>' +
+        '<td style="text-align:right"><strong>' + mp + '</strong></td>' +
+        '<td style="text-align:right">' + fmtNum(dur, 1) + 'h</td>' +
+        '<td style="text-align:right"><strong>' + fmtNum(out, 3) + '</strong> ' + esc(r.OUTPUT_UNIT || '') + '</td>' +
+        '<td style="text-align:right">' + fmtNum(r.PRODUCTIVITY, 2) + '<br><small>' + eff + '% norm</small></td>' +
+        '<td>' + esc(r.REMARKS || '-') + '</td>' +
       '</tr>';
     }).join('');
 
-    var totalMp = records.reduce(function (s, r) { return s + (Number(r.TOTAL_MANPOWER) || 0); }, 0);
     document.getElementById('print-root').innerHTML =
       '<div class="print-doc">' +
-        '<div class="print-header">' +
+        '<div class="print-header" style="border-bottom-color:' + esc(cfg.PRIMARY_COLOR || '#0B1528') + ';">' +
           '<div style="display:flex;align-items:center;gap:12px;">' +
-            (cfg.COMPANY_LOGO_URL ? '<img src="' + esc(cfg.COMPANY_LOGO_URL) + '" style="height:44px;object-fit:contain;">' : '') +
-            '<div><div style="font-size:17px;font-weight:800;color:#0B1528;">' + esc(cfg.COMPANY_NAME || 'MASTER OF SITE') + '</div>' +
-            '<div style="font-size:11px;color:#475569;">' + esc(cfg.COMPANY_ADDRESS || cfg.COMPANY_TAGLINE || '') + '</div></div>' +
+            (logo ? '<img src="' + esc(logo) + '" referrerpolicy="no-referrer" style="height:46px;max-width:140px;object-fit:contain;">' : '') +
+            '<div><div style="font-size:18px;font-weight:800;color:' + esc(cfg.PRIMARY_COLOR || '#0B1528') + ';">' + esc(cfg.COMPANY_NAME || 'MASTER OF SITE') + '</div>' +
+            '<div style="font-size:10.5px;color:#475569;">' + esc(cfg.COMPANY_ADDRESS || cfg.COMPANY_TAGLINE || '') + '</div></div>' +
           '</div>' +
-          '<div style="text-align:right;"><div style="font-size:14px;font-weight:800;">' + esc(title || 'DAILY PROGRESS REPORT (DPR)') + '</div>' +
-            '<div style="font-size:10px;color:#475569;">Generated: ' + new Date().toLocaleString('en-IN') + ' · By: ' + esc(STATE.user ? STATE.user.fullName : '') + '</div>' +
+          '<div style="text-align:right;"><div style="font-size:15px;font-weight:800;color:' + esc(cfg.ACCENT_COLOR || '#0D9488') + ';">' + esc(title || 'DAILY PROGRESS REPORT (DPR) — A4 LANDSCAPE') + '</div>' +
+            '<div style="font-size:10px;color:#475569;">Generated: ' + new Date().toLocaleString('en-IN') + ' · Prepared By: ' + esc(STATE.user ? STATE.user.fullName : '') + '</div>' +
           '</div>' +
         '</div>' +
+        '<div class="print-kpi-strip">' +
+          '<div class="print-kpi"><div style="font-size:9px;color:#64748B;">TOTAL ENTRIES</div><div style="font-size:14px;font-weight:800;">' + records.length + '</div></div>' +
+          '<div class="print-kpi"><div style="font-size:9px;color:#64748B;">SKILLED / HELPERS</div><div style="font-size:14px;font-weight:800;">' + totSk + ' / ' + totHp + ' (Total ' + totMp + ')</div></div>' +
+          '<div class="print-kpi"><div style="font-size:9px;color:#64748B;">TOTAL MAN-DAYS</div><div style="font-size:14px;font-weight:800;">' + fmtNum(totMd, 2) + ' MD</div></div>' +
+          '<div class="print-kpi"><div style="font-size:9px;color:#64748B;">CUMULATIVE OUTPUT</div><div style="font-size:14px;font-weight:800;">' + fmtNum(totOut, 3) + '</div></div>' +
+        '</div>' +
         '<table class="print-table">' +
-          '<thead><tr><th>#</th><th>Date</th><th>Project / Site</th><th>Trade</th><th>Work Scope / Location</th><th>Supervisor</th><th>Manpower (S/H/T)</th><th>Output</th><th>Prod./MD</th><th>Status</th></tr></thead>' +
+          '<thead><tr><th>#</th><th>Date / Shift</th><th>Project / Site</th><th>Trade / Job</th><th>Area / Tag / Elev</th><th>Dimensions</th><th>Supervisor</th><th>Skilled</th><th>Helpers</th><th>Total MP</th><th>Hrs</th><th>Output</th><th>Prod./MD</th><th>Remarks</th></tr></thead>' +
           '<tbody>' + rowsHtml + '</tbody>' +
-          '<tfoot><tr><th colspan="6" style="text-align:right;">Total Records: ' + records.length + '</th><th style="text-align:right;">' + totalMp + '</th><th colspan="3">Field Operational Report (No Commercial Rates)</th></tr></tfoot>' +
+          '<tfoot><tr><th colspan="7" style="text-align:right;">TOTALS</th><th style="text-align:right;">' + totSk + '</th><th style="text-align:right;">' + totHp + '</th><th style="text-align:right;">' + totMp + '</th><th>-</th><th style="text-align:right;">' + fmtNum(totOut, 3) + '</th><th style="text-align:right;">' + (totMd > 0 ? fmtNum(totOut / totMd, 2) : '0') + '</th><th>No Commercial Rates</th></tr></tfoot>' +
         '</table>' +
         '<div class="print-sigs">' +
           '<div class="print-sig-line">' + esc(cfg.SIGNATURE_LEFT_LABEL || 'Prepared By (Site Supervisor)') + '</div>' +
           '<div class="print-sig-line">' + esc(cfg.SIGNATURE_CENTER_LABEL || 'Site Engineer / In-Charge') + '</div>' +
-          '<div class="print-sig-line">' + esc(cfg.SIGNATURE_RIGHT_LABEL || 'Authorized Signatory') + '</div>' +
+          '<div class="print-sig-line">' + esc(cfg.SIGNATURE_RIGHT_LABEL || 'Client / Authorized Signatory') + '</div>' +
         '</div>' +
-        '<div class="print-footer"><span>' + esc(cfg.REPORT_FOOTER || 'MASTER OF SITE — Authorized Industrial Operations Record') + '</span><span>Page 1</span></div>' +
+        '<div class="print-footer"><span>' + esc(cfg.REPORT_FOOTER || 'MASTER OF SITE — Authorized Industrial Operations Record') + '</span><span>A4 Landscape Operational DPR</span></div>' +
       '</div>';
     window.print();
   }
@@ -1314,7 +1519,8 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
       var kpiHtml = '<div class="kpi-grid">' +
         '<div class="kpi-card"><div class="kpi-label">Today\'s DPR Entries</div><div class="kpi-value">' + fmtNum(d.todayDprEntries, 0) + '</div><div class="kpi-hint">Total recorded: ' + fmtNum(d.totalDprEntries, 0) + '</div></div>' +
         '<div class="kpi-card navy"><div class="kpi-label">Today\'s Manpower</div><div class="kpi-value">' + fmtNum(d.todayManpower, 0) + '</div><div class="kpi-hint">Cumulative: ' + fmtNum(d.totalManpower, 0) + '</div></div>' +
-        '<div class="kpi-card ok"><div class="kpi-label">Scaffolding Output</div><div class="kpi-value">' + fmtNum(d.tradeTotals.SCAFFOLDING, 2) + ' <small>m³</small></div><div class="kpi-hint">Painting: ' + fmtNum(d.tradeTotals.PAINTING, 1) + ' m²</div></div>' +
+        '<div class="kpi-card ok"><div class="kpi-label">My Productivity & Norm</div><div class="kpi-value">' + fmtNum(d.avgProductivity, 2) + ' <small>/MD</small></div><div class="kpi-hint">Efficiency vs Standard: <strong>' + fmtNum(d.avgEfficiencyPct, 1) + '%</strong></div></div>' +
+        '<div class="kpi-card"><div class="kpi-label">Scaffolding Output</div><div class="kpi-value">' + fmtNum(d.tradeTotals.SCAFFOLDING, 2) + ' <small>m³</small></div><div class="kpi-hint">Painting: ' + fmtNum(d.tradeTotals.PAINTING, 1) + ' m²</div></div>' +
         '<div class="kpi-card warn"><div class="kpi-label">Pending Offline Sync</div><div class="kpi-value">' + STATE.syncStats.pending + '</div><div class="kpi-hint">Failed: ' + STATE.syncStats.failed + '</div></div>';
 
       if (stats) {
@@ -1382,34 +1588,49 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
 
   function renderFieldOpsView() {
     var ws = document.getElementById('workspace');
-    var trades = [
+    var assignTrades = (STATE.bootstrap && STATE.bootstrap.assignments && STATE.bootstrap.assignments.trades) || [];
+    var allTrades = [
       { id: 'SCAFFOLDING', mod: 'SCAFFOLDING_DPR', label: 'Scaffolding (m³)' },
       { id: 'PAINTING', mod: 'PAINTING_DPR', label: 'Painting & Blasting (m²)' },
       { id: 'ROOF_SHEETING', mod: 'ROOF_SHEETING_DPR', label: 'Roof Sheeting & Cladding' },
       { id: 'CIVIL_WORK', mod: 'CIVIL_DPR', label: 'Civil Work' }
-    ].filter(function (t) { return canAccess(t.mod, 'VIEW'); });
+    ];
+    var trades = allTrades.filter(function (t) {
+      if (!canAccess(t.mod, 'VIEW')) return false;
+      if (!isAdmin() && assignTrades.length > 0 && assignTrades.indexOf(t.id) === -1) return false;
+      return true;
+    });
 
     if (trades.length && !trades.some(function (t) { return t.id === STATE.activeFieldTrade; })) {
       STATE.activeFieldTrade = trades[0].id;
     }
 
     var projects = (STATE.bootstrap && STATE.bootstrap.projects) || [];
+    var depts = (STATE.bootstrap && STATE.bootstrap.departments) || [];
     var shifts = (STATE.bootstrap && STATE.bootstrap.shiftMaster) || [];
-
-    var tradeTabsHtml = trades.map(function (t) {
-      return '<button type="button" class="tab-btn' + (STATE.activeFieldTrade === t.id ? ' active' : '') + '" data-trade="' + t.id + '">' + esc(t.label) + '</button>';
-    }).join('');
+    var isSup = !isAdmin() && STATE.user && String(STATE.user.role).toUpperCase() === 'SUPERVISOR';
 
     ws.innerHTML =
+      // Daily Shift Session Banner (Morning Check-In -> Lock Manpower/Area -> Multiple Entries -> Check-Out)
+      '<div class="panel" id="shift-session-panel" style="border-left:4px solid var(--brand-accent);">' +
+        '<div class="panel-head">' +
+          '<div><div class="panel-title" id="shift-banner-title">Daily Shift Check-In & Manpower Lock (' + todayStr() + ')</div>' +
+          '<div class="panel-sub" id="shift-banner-sub">Check in with your team in the morning to lock manpower and area, then log multiple DPR measurements before check-out.</div></div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:8px;" id="shift-banner-actions"></div>' +
+        '</div>' +
+      '</div>' +
+
       '<div class="panel">' +
-        '<div class="panel-head"><div><div class="panel-title">Daily Progress Report & Site Check-In</div><div class="panel-sub">Direct operational logging · Authoritative server verification · Offline-ready</div></div>' +
+        '<div class="panel-head"><div><div class="panel-title">Field Operations — Multi-Trade DPR & Check-In</div><div class="panel-sub">' + (isSup ? 'Day-limit active: today (' + todayStr() + ') entries only · Assigned trades only' : 'Admin full access across all trades and dates') + '</div></div>' +
           '<div class="segmented" id="billing-mode-seg">' +
             '<button type="button" data-bm="MEASURED" class="active">Measured Billing</button>' +
             '<button type="button" data-bm="MANPOWER_SUPPLY">Manpower Supply</button>' +
           '</div>' +
         '</div>' +
         '<div class="panel-body">' +
-          '<div class="tab-bar" id="field-trade-tabs">' + tradeTabsHtml + '</div>' +
+          '<div class="tab-bar" id="field-trade-tabs">' +
+            trades.map(function (t) { return '<button type="button" class="tab-btn' + (STATE.activeFieldTrade === t.id ? ' active' : '') + '" data-trade="' + t.id + '">' + esc(t.label) + '</button>'; }).join('') +
+          '</div>' +
           '<form id="dpr-form">' +
             '<input type="hidden" id="f-billing-mode" value="MEASURED">' +
             '<div class="form-grid">' +
@@ -1418,7 +1639,8 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
                 projects.map(function (p) { return '<option value="' + esc(p.PROJECT_ID) + '">' + esc(p.PROJECT_NAME) + ' (' + esc(p.PROJECT_CODE || '') + ')</option>'; }).join('') +
               '</select></div>' +
               '<div class="field"><label>Site *</label><select id="f-site" required><option value="">Select Site</option></select></div>' +
-              '<div class="field"><label>Date *</label><input type="date" id="f-date" value="' + todayStr() + '" required></div>' +
+              '<div class="field"><label>Department</label><select id="f-dept"><option value="">Select Department</option>' + depts.map(function (d) { return '<option value="' + esc(d.DEPARTMENT_ID) + '">' + esc(d.DEPARTMENT_NAME) + '</option>'; }).join('') + '</select></div>' +
+              '<div class="field"><label>Date *</label><input type="date" id="f-date" value="' + todayStr() + '"' + (isSup ? ' min="' + todayStr() + '" max="' + todayStr() + '"' : '') + ' required></div>' +
               '<div class="field"><label>Shift</label><select id="f-shift">' +
                 shifts.map(function (s) { return '<option value="' + esc(s.SHIFT_NAME) + '">' + esc(s.SHIFT_NAME) + ' (' + s.STANDARD_HOURS + 'h)</option>'; }).join('') +
               '</select></div>' +
@@ -1432,10 +1654,9 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
 
             '<div id="trade-specific-fields" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-subtle);"></div>' +
 
-            // Interactive Manpower Roster
             '<div style="margin-top:18px;">' +
               '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">' +
-                '<strong>Interactive Manpower Roster</strong>' +
+                '<strong>Interactive Manpower Roster (Locked workers cannot be selected by other supervisors)</strong>' +
                 '<button type="button" class="btn btn-outline btn-sm" id="quick-add-worker-btn">+ Quick Add Worker</button>' +
               '</div>' +
               '<div class="roster-box">' +
@@ -1451,20 +1672,20 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
 
             '<div class="field" style="margin-top:14px;"><label>Operational Remarks</label><textarea id="f-remarks" placeholder="Work observations, area notes, permit no..."></textarea></div>' +
 
-            // Live KPI Banner
             '<div class="live-kpi-banner" id="live-kpi-banner">' +
               '<div class="live-kpi-item"><div class="lbl">Calculated Output</div><div class="val accent" id="kpi-out">0.000 m³</div></div>' +
               '<div class="live-kpi-item"><div class="lbl">Total Man-Days</div><div class="val" id="kpi-md">0.00</div></div>' +
               '<div class="live-kpi-item"><div class="lbl">Productivity</div><div class="val" id="kpi-prod">0.00 /MD</div></div>' +
+              '<div class="live-kpi-item"><div class="lbl">Norm Efficiency</div><div class="val accent" id="kpi-eff">0%</div></div>' +
               '<div class="live-kpi-item"><div class="lbl">Skilled / Helper</div><div class="val" id="kpi-sh">0 / 0</div></div>' +
               '<div class="live-kpi-item"><div class="lbl">Total Manpower</div><div class="val" id="kpi-tot">0</div></div>' +
             '</div>' +
 
             '<div class="sticky-actions">' +
-              '<button type="button" class="btn btn-primary" id="btn-save-dpr">Save DPR</button>' +
-              '<button type="button" class="btn btn-navy" id="btn-save-dpr-checkin">Save DPR & Check-In</button>' +
+              '<button type="button" class="btn btn-navy" id="btn-save-checkin-only">Morning Check-In & Lock Team</button>' +
+              '<button type="button" class="btn btn-primary" id="btn-save-dpr">Save Measurement DPR</button>' +
+              '<button type="button" class="btn btn-outline" id="btn-save-dpr-checkin">Save DPR & Check-In</button>' +
               '<button type="button" class="btn btn-outline" id="btn-save-draft">Save Draft Locally</button>' +
-              '<button type="button" class="btn btn-outline" id="btn-save-checkin-only">Save Check-In Only</button>' +
             '</div>' +
           '</form>' +
         '</div>' +
@@ -1481,7 +1702,6 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
       };
     });
 
-    // Billing mode toggle
     ws.querySelectorAll('#billing-mode-seg button').forEach(function (b) {
       b.onclick = function () {
         ws.querySelectorAll('#billing-mode-seg button').forEach(function (x) { x.classList.remove('active'); });
@@ -1490,7 +1710,6 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
       };
     });
 
-    // Project -> Site cascading dropdown
     var projSel = document.getElementById('f-project');
     var siteSel = document.getElementById('f-site');
     function populateSites() {
@@ -1503,12 +1722,53 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
       if (sites.length === 1) siteSel.value = sites[0].SITE_ID;
     }
     projSel.onchange = populateSites;
-    if (projects.length === 1) { projSel.value = projects[0].PROJECT_ID; }
+    if (projects.length === 1) projSel.value = projects[0].PROJECT_ID;
     populateSites();
 
     STATE.selectedWorkers = [];
     renderTradeFields(STATE.activeFieldTrade);
     renderManpowerRoster();
+
+    // Load active shift session & locked workers from backend
+    function refreshShiftSession() {
+      apiCall('getActiveShiftSession', { date: todayStr() }).then(function (res) {
+        STATE.activeShift = res.activeSession || null;
+        STATE.lockedWorkers = res.lockedWorkers || {};
+        var acts = document.getElementById('shift-banner-actions');
+        var title = document.getElementById('shift-banner-title');
+        var sub = document.getElementById('shift-banner-sub');
+        if (STATE.activeShift) {
+          var s = STATE.activeShift;
+          title.innerHTML = '<span class="badge badge-ok">SHIFT ACTIVE</span> Checked In at ' + esc(s.CHECK_IN_TIME) + ' · ' + esc(s.AREA_UNIT || lookupSiteName(s.SITE_ID));
+          sub.textContent = 'Locked Manpower: ' + s.TOTAL_MANPOWER + ' (' + s.SKILLED_COUNT + ' Skilled / ' + s.HELPER_COUNT + ' Helpers). Enter multiple measurement DPRs below, then Check-Out.';
+          acts.innerHTML =
+            '<button type="button" class="btn btn-primary btn-sm" id="btn-wa-checkin">Share Check-In to WhatsApp</button>' +
+            '<button type="button" class="btn btn-danger btn-sm" id="btn-checkout-shift">Check-Out Shift & Release Team</button>';
+          document.getElementById('btn-wa-checkin').onclick = function () { shareCheckInWhatsApp(s); };
+          document.getElementById('btn-checkout-shift').onclick = function () {
+            apiCall('checkOutShift', { LOG_ID: s.LOG_ID, CHECK_OUT_TIME: new Date().toTimeString().slice(0, 5) }).then(function () {
+              showToast('Shift checked out! 24-hr duration calculated and manpower released.');
+              refreshShiftSession();
+            }).catch(function (e) { showToast(e.message, 'error'); });
+          };
+          // Lock Project/Site/Dept/Manpower to active shift
+          if (s.PROJECT_ID) { projSel.value = s.PROJECT_ID; populateSites(); projSel.disabled = true; }
+          if (s.SITE_ID) { siteSel.value = s.SITE_ID; siteSel.disabled = true; }
+          if (s.DEPARTMENT_ID && document.getElementById('f-dept')) { document.getElementById('f-dept').value = s.DEPARTMENT_ID; document.getElementById('f-dept').disabled = true; }
+          document.getElementById('f-skilled').value = s.SKILLED_COUNT || 0;
+          document.getElementById('f-helper').value = s.HELPER_COUNT || 0;
+          var ids = String(s.WORKER_IDS || '').split(',').filter(Boolean);
+          STATE.selectedWorkers = ((STATE.bootstrap && STATE.bootstrap.manpower) || []).filter(function (w) { return ids.indexOf(w.WORKER_ID) !== -1; });
+          updateLiveKpi();
+        } else {
+          projSel.disabled = false; siteSel.disabled = false;
+          if (document.getElementById('f-dept')) document.getElementById('f-dept').disabled = false;
+          acts.innerHTML = '<span class="badge badge-warn">Not Checked In Yet</span>';
+        }
+        renderManpowerRoster();
+      }).catch(function () {});
+    }
+    refreshShiftSession();
 
     document.getElementById('roster-search').oninput = renderManpowerRoster;
     document.getElementById('roster-trade-filter').onchange = renderManpowerRoster;
@@ -1519,7 +1779,27 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
     document.getElementById('btn-save-dpr').onclick = function () { submitDprForm(false); };
     document.getElementById('btn-save-dpr-checkin').onclick = function () { submitDprForm(true); };
     document.getElementById('btn-save-draft').onclick = saveDprLocalDraft;
-    document.getElementById('btn-save-checkin-only').onclick = submitCheckInOnly;
+    document.getElementById('btn-save-checkin-only').onclick = function () {
+      var rec = collectDprFormObject();
+      if (!rec.PROJECT_ID || !rec.SITE_ID) return showToast('Project and Site are required for Check-In.', 'error');
+      var ci = {
+        LOG_ID: genUuid(), PROJECT_ID: rec.PROJECT_ID, SITE_ID: rec.SITE_ID,
+        DEPARTMENT_ID: document.getElementById('f-dept') ? document.getElementById('f-dept').value : '',
+        DATE: rec.DATE, SHIFT: rec.SHIFT, TRADE: STATE.activeFieldTrade,
+        AREA_UNIT: rec.AREA_UNIT || rec.AREA_GRID || '',
+        SUPERVISOR_NAME: rec.SUPERVISOR_NAME, CHECK_IN_TIME: new Date().toTimeString().slice(0, 5),
+        DURATION_HRS: rec.DURATION_HRS, SKILLED_COUNT: rec.SKILLED_COUNT, HELPER_COUNT: rec.HELPER_COUNT,
+        WORKER_IDS: STATE.selectedWorkers.map(function (w) { return w.WORKER_ID; }),
+        WORKER_DETAILS: STATE.selectedWorkers.map(function (w) { return { WORKER_ID: w.WORKER_ID, NAME: w.NAME, GATE_ID: w.GATE_ID, DESIGNATION: w.DESIGNATION, SKILL_CATEGORY: w.SKILL_CATEGORY }; }),
+        MANPOWER_NAMES: rec.MANPOWER_LIST, SESSION_STATUS: 'OPEN', REMARKS: rec.REMARKS
+      };
+      apiCall('saveCheckIn', { record: ci }, { queueOffline: true, module: 'CHECK_IN', recordUuid: ci.LOG_ID }).then(function (res) {
+        if (!res.offlineQueued) {
+          showToast('Morning Check-In recorded! Manpower locked for your shift.');
+          refreshShiftSession();
+        }
+      }).catch(function (err) { showToast(err.message, 'error'); });
+    };
     updateLiveKpi();
   }
 
@@ -1532,19 +1812,43 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
       box.innerHTML = '<div class="form-grid">' +
         '<div class="field"><label>Area / Unit</label><input id="t-area" placeholder="e.g. Boiler Unit-2"></div>' +
         '<div class="field"><label>Tag Number</label><input id="t-tag" placeholder="e.g. SCF-204"></div>' +
-        '<div class="field"><label>Job Type</label><select id="t-job">' + jobs.map(function (o) { return '<option>' + esc(o.VALUE) + '</option>'; }).join('') + '</select></div>' +
+        '<div class="field"><label>Job Type (Nature of Work)</label><select id="t-job">' + jobs.map(function (o) { return '<option>' + esc(o.VALUE) + '</option>'; }).join('') + '</select></div>' +
         '<div class="field"><label>Scaffolding Type</label><select id="t-scaff-type">' + types.map(function (o) { return '<option>' + esc(o.VALUE) + '</option>'; }).join('') + '</select></div>' +
-        '<div class="field"><label>Measurement Method</label><select id="t-method"><option value="CUBIC_ENVELOPE">Cubic Envelope (L×W×H)</option><option value="ACTUAL_GEOMETRIC">Actual Geometric Volume</option><option value="CUSTOM">Custom Configured</option></select></div>' +
-        '<div class="field"><label>Shape</label><select id="t-shape"><option value="BOX">Box (L × W × H)</option><option value="CYLINDER">Cylinder / Tank (πD²/4 × H)</option><option value="FRUSTUM">Conical Frustum / Hopper</option></select></div>' +
         '<div class="field"><label>Elevation (m)</label><input id="t-elev" placeholder="e.g. +18.5m"></div>' +
-        '<div class="field"><label>Length L (m)</label><input type="number" step="0.01" id="t-l" value="0"></div>' +
-        '<div class="field"><label>Width W (m)</label><input type="number" step="0.01" id="t-w" value="0"></div>' +
-        '<div class="field"><label>Height H (m)</label><input type="number" step="0.01" id="t-h" value="0"></div>' +
-        '<div class="field"><label>Diameter D (Cylinder, m)</label><input type="number" step="0.01" id="t-d" value="0"></div>' +
-        '<div class="field"><label>Top Dia D1 (Frustum, m)</label><input type="number" step="0.01" id="t-d1" value="0"></div>' +
-        '<div class="field"><label>Bottom Dia D2 (Frustum, m)</label><input type="number" step="0.01" id="t-d2" value="0"></div>' +
-        '<div class="field"><label>Nos</label><input type="number" step="1" min="1" id="t-nos" value="1"></div>' +
+        '<div class="field"><label>Measurement Method *</label><select id="t-method"><option value="">-- Select Measurement Method --</option><option value="CUBIC_ENVELOPE">Cubic Envelope (L×W×H)</option><option value="ACTUAL_GEOMETRIC">Actual Geometric Volume</option><option value="CUSTOM">Custom Configured</option></select></div>' +
+        '<div class="field"><label>Structure Shape *</label><select id="t-shape"><option value="">-- Select Shape --</option><option value="BOX">Box (L × W × H)</option><option value="CYLINDER">Cylinder / Tank (πD²/4 × H)</option><option value="FRUSTUM">Conical Frustum / Hopper</option></select></div>' +
+      '</div>' +
+      '<div id="dim-box-wrap" class="hidden" style="margin-top:14px;padding:14px;background:var(--bg-subtle);border:1px solid var(--brand-accent);border-radius:8px;">' +
+        '<div style="font-size:12px;font-weight:700;color:var(--brand-accent);margin-bottom:10px;">DIMENSIONS (Active fields for selected method & shape)</div>' +
+        '<div class="form-grid">' +
+          '<div class="field" id="wrap-l"><label>Length L (m)</label><input type="number" step="0.01" id="t-l" value="0"></div>' +
+          '<div class="field" id="wrap-w"><label>Width W (m)</label><input type="number" step="0.01" id="t-w" value="0"></div>' +
+          '<div class="field" id="wrap-h"><label>Height H (m)</label><input type="number" step="0.01" id="t-h" value="0"></div>' +
+          '<div class="field" id="wrap-d"><label>Diameter D (m)</label><input type="number" step="0.01" id="t-d" value="0"></div>' +
+          '<div class="field" id="wrap-d1"><label>Top Dia D1 (m)</label><input type="number" step="0.01" id="t-d1" value="0"></div>' +
+          '<div class="field" id="wrap-d2"><label>Bottom Dia D2 (m)</label><input type="number" step="0.01" id="t-d2" value="0"></div>' +
+          '<div class="field" id="wrap-nos"><label>Nos</label><input type="number" step="1" min="1" id="t-nos" value="1"></div>' +
+        '</div>' +
       '</div>';
+
+      var syncScaffDims = function () {
+        var m = document.getElementById('t-method').value;
+        var s = document.getElementById('t-shape').value;
+        var wrap = document.getElementById('dim-box-wrap');
+        if (!m || !s) { wrap.classList.add('hidden'); return; }
+        wrap.classList.remove('hidden');
+        var show = function (id, on) { var el = document.getElementById(id); if (el) el.classList.toggle('hidden', !on); };
+        show('wrap-l', s === 'BOX');
+        show('wrap-w', s === 'BOX');
+        show('wrap-h', true);
+        show('wrap-d', s === 'CYLINDER');
+        show('wrap-d1', s === 'FRUSTUM');
+        show('wrap-d2', s === 'FRUSTUM');
+        show('wrap-nos', true);
+        updateLiveKpi();
+      };
+      document.getElementById('t-method').onchange = syncScaffDims;
+      document.getElementById('t-shape').onchange = syncScaffDims;
     } else if (trade === 'PAINTING') {
       var stages = getDropdownOptions('PAINTING_STAGE');
       var pipes = (STATE.bootstrap && STATE.bootstrap.pipeMaster) || [];
@@ -1552,18 +1856,31 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
         '<div class="field"><label>Area / Unit</label><input id="t-area" placeholder="e.g. Pipe Rack-A"></div>' +
         '<div class="field"><label>Equipment / Line No</label><input id="t-line" placeholder="e.g. 6-CW-102"></div>' +
         '<div class="field"><label>Work Stage</label><select id="t-stage">' + stages.map(function (o) { return '<option>' + esc(o.VALUE) + '</option>'; }).join('') + '</select></div>' +
-        '<div class="field"><label>Surface Type</label><select id="t-surface"><option value="FLAT">Flat Surface</option><option value="PIPING">Piping (π × OD × L)</option><option value="TANK">Tank Surface</option><option value="WALL">Wall Surface</option><option value="STRUCTURAL_STEEL">Structural Steel</option><option value="EQUIPMENT">Equipment Surface</option></select></div>' +
-        '<div class="field"><label>Pipe NB (NPS 1"–24")</label><select id="t-pipenb"><option value="">Select Pipe NB</option>' + pipes.map(function (p) { return '<option value="' + esc(p.PIPE_NB_INCH) + '" data-od="' + p.OUTSIDE_DIAMETER_M + '">' + esc(p.PIPE_NB_INCH) + ' (DN' + p.NOMINAL_SIZE_MM + ' · OD ' + p.OUTSIDE_DIAMETER_MM + 'mm)</option>'; }).join('') + '</select></div>' +
-        '<div class="field"><label>Actual Pipe OD (m)</label><input type="number" step="0.0001" id="t-pipeod" value="0"></div>' +
-        '<div class="field"><label>Length L (m)</label><input type="number" step="0.01" id="t-l" value="0"></div>' +
-        '<div class="field"><label>Width W (m)</label><input type="number" step="0.01" id="t-w" value="0"></div>' +
-        '<div class="field"><label>Nos</label><input type="number" step="1" min="1" id="t-nos" value="1"></div>' +
-        '<div class="field"><label>DFT (Microns)</label><input type="number" step="1" id="t-dft" value="0"></div>' +
+        '<div class="field"><label>Surface Type *</label><select id="t-surface"><option value="">-- Select Surface --</option><option value="FLAT">Flat Surface</option><option value="PIPING">Piping (π × OD × L)</option><option value="TANK">Tank Surface</option><option value="WALL">Wall Surface</option><option value="STRUCTURAL_STEEL">Structural Steel</option><option value="EQUIPMENT">Equipment Surface</option></select></div>' +
+      '</div>' +
+      '<div id="pnt-dim-wrap" class="hidden" style="margin-top:14px;padding:14px;background:var(--bg-subtle);border:1px solid var(--brand-accent);border-radius:8px;">' +
+        '<div class="form-grid">' +
+          '<div class="field" id="pw-nb"><label>Pipe NB (1"–24")</label><select id="t-pipenb"><option value="">Select Pipe NB</option>' + pipes.map(function (p) { return '<option value="' + esc(p.PIPE_NB_INCH) + '" data-od="' + p.OUTSIDE_DIAMETER_M + '">' + esc(p.PIPE_NB_INCH) + ' (OD ' + p.OUTSIDE_DIAMETER_MM + 'mm)</option>'; }).join('') + '</select></div>' +
+          '<div class="field" id="pw-od"><label>Actual Pipe OD (m)</label><input type="number" step="0.0001" id="t-pipeod" value="0"></div>' +
+          '<div class="field"><label>Length L (m)</label><input type="number" step="0.01" id="t-l" value="0"></div>' +
+          '<div class="field" id="pw-w"><label>Width W (m)</label><input type="number" step="0.01" id="t-w" value="0"></div>' +
+          '<div class="field"><label>Nos</label><input type="number" step="1" min="1" id="t-nos" value="1"></div>' +
+          '<div class="field"><label>DFT (Microns)</label><input type="number" step="1" id="t-dft" value="0"></div>' +
+        '</div>' +
       '</div>';
+      document.getElementById('t-surface').onchange = function () {
+        var s = this.value;
+        var w = document.getElementById('pnt-dim-wrap');
+        w.classList.toggle('hidden', !s);
+        var isPipe = s === 'PIPING';
+        document.getElementById('pw-nb').classList.toggle('hidden', !isPipe);
+        document.getElementById('pw-od').classList.toggle('hidden', !isPipe);
+        document.getElementById('pw-w').classList.toggle('hidden', isPipe);
+        updateLiveKpi();
+      };
       document.getElementById('t-pipenb').onchange = function () {
         var opt = this.options[this.selectedIndex];
-        var od = opt ? opt.getAttribute('data-od') : '';
-        if (od) document.getElementById('t-pipeod').value = od;
+        if (opt && opt.getAttribute('data-od')) document.getElementById('t-pipeod').value = opt.getAttribute('data-od');
         updateLiveKpi();
       };
     } else if (trade === 'ROOF_SHEETING') {
@@ -1575,15 +1892,22 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
         '<div class="field"><label>Work Activity</label><select id="t-act">' + acts.map(function (o) { return '<option>' + esc(o.VALUE) + '</option>'; }).join('') + '</select></div>' +
         '<div class="field"><label>Material Profile</label><select id="t-profile"><option value="">Select Profile</option>' + profs.map(function (p) { return '<option value="' + esc(p.PROFILE_NAME) + '" data-w="' + p.EFFECTIVE_WIDTH_M + '" data-u="' + esc(p.UNIT) + '">' + esc(p.PROFILE_NAME) + '</option>'; }).join('') + '</select></div>' +
         '<div class="field"><label>Unit Type</label><select id="t-unit"><option value="m2">m²</option><option value="Rmt">Rmt (Linear)</option><option value="Nos">Nos</option></select></div>' +
-        '<div class="field"><label>Effective Width (m)</label><input type="number" step="0.01" id="t-effw" value="1.00"></div>' +
-        '<div class="field"><label>Length L (m)</label><input type="number" step="0.01" id="t-l" value="0"></div>' +
+        '<div class="field" id="rw-effw"><label>Effective Width (m)</label><input type="number" step="0.01" id="t-effw" value="1.00"></div>' +
+        '<div class="field" id="rw-l"><label>Length L (m)</label><input type="number" step="0.01" id="t-l" value="0"></div>' +
         '<div class="field"><label>Nos</label><input type="number" step="1" min="1" id="t-nos" value="1"></div>' +
       '</div>';
+      var syncRoof = function () {
+        var u = document.getElementById('t-unit').value;
+        document.getElementById('rw-effw').classList.toggle('hidden', u !== 'm2');
+        document.getElementById('rw-l').classList.toggle('hidden', u === 'Nos');
+        updateLiveKpi();
+      };
+      document.getElementById('t-unit').onchange = syncRoof;
       document.getElementById('t-profile').onchange = function () {
         var opt = this.options[this.selectedIndex];
         if (opt && opt.getAttribute('data-w')) document.getElementById('t-effw').value = opt.getAttribute('data-w');
         if (opt && opt.getAttribute('data-u')) document.getElementById('t-unit').value = opt.getAttribute('data-u');
-        updateLiveKpi();
+        syncRoof();
       };
     } else if (trade === 'CIVIL_WORK') {
       var cats = getDropdownOptions('CIVIL_CATEGORY');
@@ -1593,18 +1917,28 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
         '<div class="field"><label>Structure Location</label><input id="t-struct" placeholder="e.g. Pedestal F-12"></div>' +
         '<div class="field"><label>Civil Category</label><select id="t-cat">' + cats.map(function (o) { return '<option value="' + esc(o.VALUE) + '" data-u="' + esc(o.EXTRA_META || 'm3') + '">' + esc(o.VALUE) + '</option>'; }).join('') + '</select></div>' +
         '<div class="field"><label>Billing Unit</label><select id="t-unit"><option value="m3">m³ (Volume)</option><option value="m2">m² (Area)</option><option value="Rmt">Rmt (Linear)</option><option value="MT">MT (Reinforcement Steel)</option><option value="Nos">Nos</option></select></div>' +
-        '<div class="field"><label>Grade / Bar Dia (mm)</label><select id="t-grade"><option value="">N/A or Concrete Grade</option>' + bars.map(function (b) { return '<option value="' + b.DIA_MM + '">' + b.DIA_MM + ' mm (' + b.WEIGHT_KG_PER_M + ' kg/m)</option>'; }).join('') + '</select></div>' +
-        '<div class="field"><label>Length L (m)</label><input type="number" step="0.01" id="t-l" value="0"></div>' +
-        '<div class="field"><label>Width W (m)</label><input type="number" step="0.01" id="t-w" value="0"></div>' +
-        '<div class="field"><label>Height / Depth (m)</label><input type="number" step="0.01" id="t-h" value="0"></div>' +
+        '<div class="field" id="cw-bar"><label>Bar Dia (mm)</label><select id="t-grade"><option value="">Select Bar Dia</option>' + bars.map(function (b) { return '<option value="' + b.DIA_MM + '">' + b.DIA_MM + ' mm (' + b.WEIGHT_KG_PER_M + ' kg/m)</option>'; }).join('') + '</select></div>' +
+        '<div class="field" id="cw-l"><label>Length L (m)</label><input type="number" step="0.01" id="t-l" value="0"></div>' +
+        '<div class="field" id="cw-w"><label>Width W (m)</label><input type="number" step="0.01" id="t-w" value="0"></div>' +
+        '<div class="field" id="cw-h"><label>Height / Depth (m)</label><input type="number" step="0.01" id="t-h" value="0"></div>' +
         '<div class="field"><label>Nos</label><input type="number" step="1" min="1" id="t-nos" value="1"></div>' +
         '<div class="field"><label>Work Description</label><input id="t-desc" placeholder="Activity details"></div>' +
       '</div>';
+      var syncCivil = function () {
+        var u = document.getElementById('t-unit').value;
+        document.getElementById('cw-bar').classList.toggle('hidden', u !== 'MT');
+        document.getElementById('cw-l').classList.toggle('hidden', u === 'Nos');
+        document.getElementById('cw-w').classList.toggle('hidden', u !== 'm3' && u !== 'm2');
+        document.getElementById('cw-h').classList.toggle('hidden', u !== 'm3');
+        updateLiveKpi();
+      };
+      document.getElementById('t-unit').onchange = syncCivil;
       document.getElementById('t-cat').onchange = function () {
         var opt = this.options[this.selectedIndex];
         if (opt && opt.getAttribute('data-u')) document.getElementById('t-unit').value = opt.getAttribute('data-u');
-        updateLiveKpi();
+        syncCivil();
       };
+      syncCivil();
     }
   }
 
@@ -1613,6 +1947,7 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
     if (!grid) return;
     var q = (document.getElementById('roster-search').value || '').trim().toLowerCase();
     var tr = (document.getElementById('roster-trade-filter').value || '').trim().toUpperCase();
+    var lockedMap = STATE.lockedWorkers || (STATE.bootstrap && STATE.bootstrap.lockedWorkers) || {};
     var list = ((STATE.bootstrap && STATE.bootstrap.manpower) || []).filter(function (w) {
       if (tr && String(w.TRADE || '').toUpperCase() !== tr) return false;
       if (q && (String(w.NAME || '').toLowerCase().indexOf(q) === -1 && String(w.GATE_ID || '').toLowerCase().indexOf(q) === -1)) return false;
@@ -1625,20 +1960,25 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
     }
 
     grid.innerHTML = list.map(function (w) {
+      var lock = lockedMap[w.WORKER_ID];
+      var lockedByOther = lock && STATE.user && String(lock.supervisorId) !== String(STATE.user.userId);
       var sel = STATE.selectedWorkers.some(function (x) { return x.WORKER_ID === w.WORKER_ID; });
-      return '<div class="worker-chip' + (sel ? ' selected' : '') + '" data-wid="' + esc(w.WORKER_ID) + '">' +
-        '<div><div class="w-name">' + esc(w.NAME) + '</div><div class="w-meta">' + esc(w.GATE_ID || 'No Gate ID') + ' · ' + esc(w.DESIGNATION || '') + '</div></div>' +
-        '<span class="badge ' + (String(w.SKILL_CATEGORY).toUpperCase() === 'HELPER' ? 'badge-neutral' : 'badge-info') + '">' + esc(w.SKILL_CATEGORY || 'SKILLED') + '</span>' +
+      return '<div class="worker-chip' + (sel ? ' selected' : '') + (lockedByOther ? ' locked' : '') + '" data-wid="' + esc(w.WORKER_ID) + '" data-locked="' + (lockedByOther ? '1' : '0') + '" style="' + (lockedByOther ? 'opacity:0.55;cursor:not-allowed;background:#FEF2F2;border-color:#FECACA;' : '') + '">' +
+        '<div><div class="w-name">' + esc(w.NAME) + '</div><div class="w-meta">' + esc(w.GATE_ID || 'No Gate ID') + ' · ' + esc(w.DESIGNATION || '') + (lockedByOther ? '<br><span style="color:#DC2626;font-weight:700;">Locked by ' + esc(lock.supervisorName) + '</span>' : '') + '</div></div>' +
+        '<span class="badge ' + (lockedByOther ? 'badge-err' : (String(w.SKILL_CATEGORY).toUpperCase() === 'HELPER' ? 'badge-neutral' : 'badge-info')) + '">' + (lockedByOther ? 'LOCKED' : esc(w.SKILL_CATEGORY || 'SKILLED')) + '</span>' +
       '</div>';
     }).join('');
 
     grid.querySelectorAll('.worker-chip').forEach(function (el) {
       el.onclick = function () {
+        if (el.getAttribute('data-locked') === '1') {
+          showToast('This worker is already checked in by another supervisor.', 'warn');
+          return;
+        }
         var wid = el.getAttribute('data-wid');
         var idx = STATE.selectedWorkers.findIndex(function (x) { return x.WORKER_ID === wid; });
-        if (idx >= 0) {
-          STATE.selectedWorkers.splice(idx, 1);
-        } else {
+        if (idx >= 0) STATE.selectedWorkers.splice(idx, 1);
+        else {
           var w = list.find(function (x) { return x.WORKER_ID === wid; });
           if (w) STATE.selectedWorkers.push(w);
         }
@@ -1748,6 +2088,10 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
     set('kpi-out', fmtNum(m.qty, 3) + ' ' + m.unit);
     set('kpi-md', fmtNum(m.mandays, 2));
     set('kpi-prod', fmtNum(m.productivity, 2) + ' ' + m.unit + '/MD');
+    var wNat = rec.JOB_TYPE || rec.WORK_STAGE || rec.WORK_ACTIVITY || rec.CIVIL_CATEGORY || '';
+    var norm = getProdNorm(STATE.activeFieldTrade, wNat);
+    var eff = norm > 0 ? Math.round((m.productivity / norm) * 100) : 0;
+    set('kpi-eff', eff + '% (Norm ' + norm + ')');
     set('kpi-sh', m.skilled + ' / ' + m.helper);
     set('kpi-tot', String(m.totalManpower));
   }
@@ -1861,12 +2205,51 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
             '<td class="num"><strong>' + fmtNum(r.OUTPUT_QTY, 3) + '</strong> ' + esc(r.OUTPUT_UNIT || '') + '</td>' +
             '<td class="num">' + fmtNum(r.PRODUCTIVITY, 2) + '</td>' +
             '<td><span class="badge badge-ok">' + esc(r.STATUS || 'COMPLETED') + '</span></td>' +
-            '<td><button class="btn btn-outline btn-sm" data-print-idx="' + idx + '">Print</button></td>' +
+            '<td style="display:flex;gap:5px;"><button class="btn btn-outline btn-sm" data-print-idx="' + idx + '">Print</button>' +
+            (isAdmin() || (String(r.DATE || '').slice(0, 10) === todayStr()) ? '<button class="btn btn-outline btn-sm" data-edit-idx="' + idx + '">Edit</button>' : '') + '</td>' +
           '</tr>';
         }).join('');
         cont.innerHTML = '<div class="table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Project / Site</th><th>Trade</th><th>Work Description</th><th>Supervisor</th><th class="num">Manpower</th><th class="num">Output</th><th class="num">Prod./MD</th><th>Status</th><th>Action</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
         cont.querySelectorAll('[data-print-idx]').forEach(function (b) {
           b.onclick = function () { printBrandedDprReport([STATE.dprRecords[Number(b.getAttribute('data-print-idx'))]], 'INDIVIDUAL DAILY PROGRESS REPORT'); };
+        });
+        cont.querySelectorAll('[data-edit-idx]').forEach(function (b) {
+          b.onclick = function () {
+            var r = STATE.dprRecords[Number(b.getAttribute('data-edit-idx'))];
+            openModal('Modify DPR Record (' + r.TRADE + ')',
+              '<div class="form-grid">' +
+                '<div class="field"><label>Date</label><input type="date" id="ed-date" value="' + esc(String(r.DATE || '').slice(0, 10)) + '"' + (isAdmin() ? '' : ' disabled') + '></div>' +
+                '<div class="field"><label>Duration (Hrs)</label><input type="number" step="0.5" id="ed-dur" value="' + (r.DURATION_HRS || 8) + '"></div>' +
+                '<div class="field"><label>Skilled Count</label><input type="number" id="ed-sk" value="' + (r.SKILLED_COUNT || 0) + '"></div>' +
+                '<div class="field"><label>Helper Count</label><input type="number" id="ed-hp" value="' + (r.HELPER_COUNT || 0) + '"></div>' +
+                '<div class="field"><label>Length L (m)</label><input type="number" step="0.01" id="ed-l" value="' + (r.DIM_L_M || 0) + '"></div>' +
+                '<div class="field"><label>Width W (m)</label><input type="number" step="0.01" id="ed-w" value="' + (r.DIM_W_M || r.DIM_W_OR_OD_M || 0) + '"></div>' +
+                '<div class="field"><label>Height H (m)</label><input type="number" step="0.01" id="ed-h" value="' + (r.DIM_H_M || r.DIM_H_OR_D_M || 0) + '"></div>' +
+                '<div class="field"><label>Nos</label><input type="number" id="ed-nos" value="' + (r.NOS || 1) + '"></div>' +
+                '<div class="field"><label>Status</label><select id="ed-st"><option' + (r.STATUS === 'COMPLETED' ? ' selected' : '') + '>COMPLETED</option><option' + (r.STATUS === 'IN_PROGRESS' ? ' selected' : '') + '>IN_PROGRESS</option><option' + (r.STATUS === 'HOLD' ? ' selected' : '') + '>HOLD</option></select></div>' +
+              '</div><div class="field" style="margin-top:10px;"><label>Remarks</label><textarea id="ed-rem">' + esc(r.REMARKS || '') + '</textarea></div>',
+              '<button class="btn btn-primary" id="ed-save-dpr">Save Modifications</button>'
+            );
+            document.getElementById('ed-save-dpr').onclick = function () {
+              var updated = Object.assign({}, r, {
+                DATE: document.getElementById('ed-date').value,
+                DURATION_HRS: Number(document.getElementById('ed-dur').value) || 8,
+                SKILLED_COUNT: Number(document.getElementById('ed-sk').value) || 0,
+                HELPER_COUNT: Number(document.getElementById('ed-hp').value) || 0,
+                DIM_L_M: Number(document.getElementById('ed-l').value) || 0,
+                DIM_W_M: Number(document.getElementById('ed-w').value) || 0,
+                DIM_W_OR_OD_M: Number(document.getElementById('ed-w').value) || 0,
+                DIM_H_M: Number(document.getElementById('ed-h').value) || 0,
+                DIM_H_OR_D_M: Number(document.getElementById('ed-h').value) || 0,
+                NOS: Number(document.getElementById('ed-nos').value) || 1,
+                STATUS: document.getElementById('ed-st').value,
+                REMARKS: document.getElementById('ed-rem').value.trim()
+              });
+              apiCall('saveDpr', { trade: r.TRADE, record: updated, isUpdate: true }).then(function () {
+                closeModal(); showToast('DPR record updated and re-verified by backend.'); fetchReports();
+              }).catch(function (e) { showToast(e.message, 'error'); });
+            };
+          };
         });
       }).catch(function (err) {
         cont.innerHTML = '<div class="empty-state"><h4>Error loading DPRs</h4><p>' + esc(err.message) + '</p></div>';
@@ -2154,32 +2537,63 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
   }
 
   function printInvoiceById(invoiceId) {
+    setPrintOrientation('portrait');
     apiCall('getInvoiceDetail', { invoiceId: invoiceId }).then(function (d) {
       var cfg = (STATE.bootstrap && STATE.bootstrap.config) || {};
+      var logo = normalizeLogoUrl(cfg.COMPANY_LOGO_URL || '');
       var inv = d.invoice;
+      var halfGst = (Number(inv.GST_AMOUNT_INR) || 0) / 2;
       var rows = (d.items || []).map(function (it, i) {
-        return '<tr><td>' + (i + 1) + '</td><td>' + esc(it.DESCRIPTION) + '</td><td>' + esc(it.BILLING_TYPE) + '</td>' +
+        return '<tr><td>' + (i + 1) + '</td><td><strong>' + esc(it.DESCRIPTION) + '</strong><br><small style="color:#64748B;">' + esc(it.TRADE) + ' · ' + esc(it.BILLING_TYPE) + '</small></td>' +
           '<td style="text-align:right">' + fmtNum(it.QUANTITY, 3) + ' ' + esc(it.UNIT) + '</td>' +
           '<td style="text-align:right">' + fmtInr(it.RATE_INR) + '</td>' +
           '<td style="text-align:right">' + fmtInr(it.TAXABLE_AMOUNT_INR) + '</td>' +
-          '<td style="text-align:right">' + fmtNum(it.GST_PCT, 1) + '% (' + fmtInr(it.GST_AMOUNT_INR) + ')</td>' +
+          '<td style="text-align:right">' + fmtNum(it.GST_PCT, 1) + '%<br><small>' + fmtInr(it.GST_AMOUNT_INR) + '</small></td>' +
           '<td style="text-align:right"><strong>' + fmtInr(it.TOTAL_AMOUNT_INR) + '</strong></td></tr>';
       }).join('');
       document.getElementById('print-root').innerHTML =
-        '<div class="print-doc">' +
-          '<div class="print-header"><div><div style="font-size:18px;font-weight:800;color:#0B1528;">' + esc(cfg.COMPANY_NAME || 'MASTER OF SITE') + '</div>' +
-            '<div>' + esc(cfg.COMPANY_ADDRESS || '') + '</div><div>GSTIN: ' + esc(cfg.COMPANY_GSTIN || '-') + '</div></div>' +
-            '<div style="text-align:right;"><div style="font-size:16px;font-weight:800;">TAX INVOICE</div>' +
-            '<div>Invoice No: <strong>' + esc(inv.INVOICE_NO) + '</strong></div><div>Date: ' + esc(String(inv.INVOICE_DATE || '').slice(0, 10)) + '</div></div></div>' +
-          '<div style="display:flex;justify-content:space-between;margin-bottom:12px;">' +
-            '<div><strong>Bill To:</strong> ' + esc(inv.CLIENT_NAME) + '<br>GSTIN: ' + esc(inv.CLIENT_GSTIN || '-') + '<br>PO No: ' + esc(inv.PO_NUMBER || '-') + '</div>' +
-            '<div style="text-align:right;">Project: ' + esc(lookupProjectName(inv.PROJECT_ID)) + '<br>Period: ' + esc(inv.PERIOD_FROM || '-') + ' to ' + esc(inv.PERIOD_TO || '-') + '</div></div>' +
-          '<table class="print-table"><thead><tr><th>#</th><th>Description</th><th>Mode</th><th>Qty</th><th>Rate</th><th>Taxable</th><th>GST</th><th>Total</th></tr></thead>' +
-            '<tbody>' + rows + '</tbody>' +
-            '<tfoot><tr><th colspan="5" style="text-align:right;">Subtotal / GST / Grand Total</th><th style="text-align:right;">' + fmtInr(inv.SUBTOTAL_INR) + '</th><th style="text-align:right;">' + fmtInr(inv.GST_AMOUNT_INR) + '</th><th style="text-align:right;">' + fmtInr(inv.GRAND_TOTAL_INR) + '</th></tr></tfoot></table>' +
-          '<div style="margin-top:10px;font-size:10.5px;"><strong>Bank Details:</strong> ' + esc(cfg.BANK_NAME || '-') + ' | A/C: ' + esc(cfg.BANK_ACCOUNT_NO || '-') + ' | IFSC: ' + esc(cfg.BANK_IFSC || '-') + ' | UPI: ' + esc(cfg.UPI_ID || '-') + '</div>' +
+        '<div class="print-doc" style="max-width:190mm;margin:0 auto;">' +
+          '<div style="background:' + esc(cfg.PRIMARY_COLOR || '#0B1528') + ';color:#FFF;padding:16px 18px;border-radius:6px 6px 0 0;display:flex;justify-content:space-between;align-items:center;-webkit-print-color-adjust:exact;print-color-adjust:exact;">' +
+            '<div style="display:flex;align-items:center;gap:12px;">' +
+              (logo ? '<img src="' + esc(logo) + '" referrerpolicy="no-referrer" style="height:46px;max-width:120px;object-fit:contain;background:#FFF;padding:4px;border-radius:4px;">' : '') +
+              '<div><div style="font-size:18px;font-weight:800;">' + esc(cfg.COMPANY_NAME || 'MASTER OF SITE') + '</div>' +
+              '<div style="font-size:10px;color:#CBD5E1;">' + esc(cfg.COMPANY_ADDRESS || '') + '</div>' +
+              '<div style="font-size:10px;color:#2DD4BF;font-weight:700;">GSTIN: ' + esc(cfg.COMPANY_GSTIN || 'Not Configured') + '</div></div>' +
+            '</div>' +
+            '<div style="text-align:right;"><div style="font-size:18px;font-weight:800;letter-spacing:0.06em;">TAX INVOICE</div>' +
+              '<div style="font-size:11px;color:#CBD5E1;">Original for Recipient</div></div>' +
+          '</div>' +
+          '<div style="height:4px;background:' + esc(cfg.ACCENT_COLOR || '#0D9488') + ';margin-bottom:14px;-webkit-print-color-adjust:exact;print-color-adjust:exact;"></div>' +
+          '<div class="inv-box-grid">' +
+            '<div class="inv-box"><div style="font-size:9.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Bill To (Client)</div>' +
+              '<div style="font-size:13px;font-weight:800;margin-top:3px;">' + esc(inv.CLIENT_NAME) + '</div>' +
+              '<div>GSTIN: <strong>' + esc(inv.CLIENT_GSTIN || '-') + '</strong></div>' +
+              '<div>PO / WO No: ' + esc(inv.PO_NUMBER || '-') + '</div></div>' +
+            '<div class="inv-box"><div style="font-size:9.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Invoice Details</div>' +
+              '<div>Invoice No: <strong>' + esc(inv.INVOICE_NO) + '</strong></div>' +
+              '<div>Invoice Date: ' + esc(String(inv.INVOICE_DATE || '').slice(0, 10)) + ' | Due: ' + esc(inv.DUE_DATE || '-') + '</div>' +
+              '<div>Project: ' + esc(lookupProjectName(inv.PROJECT_ID)) + '</div>' +
+              '<div>Billing Period: ' + esc(inv.PERIOD_FROM || '-') + ' to ' + esc(inv.PERIOD_TO || '-') + '</div></div>' +
+          '</div>' +
+          '<table class="print-table"><thead><tr><th>#</th><th>Work Description & Scope</th><th style="text-align:right;">Qty</th><th style="text-align:right;">Rate</th><th style="text-align:right;">Taxable</th><th style="text-align:right;">GST</th><th style="text-align:right;">Total (INR)</th></tr></thead>' +
+            '<tbody>' + rows + '</tbody></table>' +
+          '<div style="display:grid;grid-template-columns:1.2fr 1fr;gap:14px;margin-top:12px;page-break-inside:avoid;">' +
+            '<div class="inv-box"><div style="font-size:9.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Amount in Words</div>' +
+              '<div style="font-weight:700;margin:4px 0 10px;">' + esc(numberToIndianWords(inv.GRAND_TOTAL_INR)) + '</div>' +
+              '<div style="font-size:9.5px;font-weight:700;color:#64748B;text-transform:uppercase;">Bank & Remittance Details</div>' +
+              '<div>Bank: ' + esc(cfg.BANK_NAME || '-') + '</div><div>A/C No: <strong>' + esc(cfg.BANK_ACCOUNT_NO || '-') + '</strong> | IFSC: <strong>' + esc(cfg.BANK_IFSC || '-') + '</strong></div>' +
+              '<div>UPI ID: ' + esc(cfg.UPI_ID || '-') + '</div></div>' +
+            '<div class="inv-box"><table style="width:100%;font-size:11px;">' +
+              '<tr><td>Taxable Subtotal</td><td style="text-align:right;">' + fmtInr(inv.SUBTOTAL_INR) + '</td></tr>' +
+              '<tr><td>CGST (50% of GST)</td><td style="text-align:right;">' + fmtInr(halfGst) + '</td></tr>' +
+              '<tr><td>SGST (50% of GST)</td><td style="text-align:right;">' + fmtInr(halfGst) + '</td></tr>' +
+              '<tr style="border-top:2px solid #0B1528;font-size:13px;font-weight:800;"><td>Grand Total</td><td style="text-align:right;">' + fmtInr(inv.GRAND_TOTAL_INR) + '</td></tr>' +
+              '<tr><td>Amount Paid</td><td style="text-align:right;color:#059669;">' + fmtInr(inv.PAID_AMOUNT_INR) + '</td></tr>' +
+              '<tr style="font-weight:700;"><td>Balance Due</td><td style="text-align:right;color:#DC2626;">' + fmtInr(inv.BALANCE_AMOUNT_INR) + '</td></tr>' +
+            '</table></div>' +
+          '</div>' +
           '<div class="print-sigs"><div></div><div></div><div class="print-sig-line">For ' + esc(cfg.COMPANY_NAME || 'Company') + '<br>' + esc(cfg.SIGNATURE_RIGHT_LABEL || 'Authorized Signatory') + '</div></div>' +
-          '<div class="print-footer"><span>' + esc(cfg.INVOICE_FOOTER || 'E.&O.E.') + '</span><span>Status: ' + esc(inv.STATUS) + '</span></div>' +
+          '<div class="print-footer"><span>' + esc(cfg.INVOICE_FOOTER || 'Subject to project commercial terms. E.&O.E.') + '</span><span>Status: ' + esc(inv.STATUS) + ' · A4 Portrait Tax Invoice</span></div>' +
         '</div>';
       window.print();
     }).catch(function (e) { showToast(e.message, 'error'); });
@@ -2218,67 +2632,151 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
     var ws = document.getElementById('workspace');
     var projects = (STATE.bootstrap && STATE.bootstrap.projects) || [];
     var sites = (STATE.bootstrap && STATE.bootstrap.sites) || [];
-    ws.innerHTML = '<div class="panel"><div class="panel-head"><div class="panel-title">Safety Observations & HSE Compliance</div>' +
-      '<div style="display:flex;gap:8px;"><button class="btn btn-primary btn-sm" id="add-safety-btn">+ Log Observation</button></div></div>' +
+    var safetyRecs = [];
+    ws.innerHTML = '<div class="panel"><div class="panel-head"><div><div class="panel-title">Safety Observations, TBT & HSE Compliance</div><div class="panel-sub">Restricted to Admin & Safety Officer (or Admin-assigned users) · Corporate PDF & PowerPoint (.pptx) exports</div></div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
+        '<button class="btn btn-navy btn-sm" id="sf-pdf-btn">Corporate Safety PDF</button>' +
+        '<button class="btn btn-outline btn-sm" id="sf-pptx-btn">Download PPT (.pptx)</button>' +
+        '<button class="btn btn-primary btn-sm" id="add-safety-btn">+ Log HSE / TBT Report</button>' +
+      '</div></div>' +
       '<div class="panel-body" id="safety-list-box"><div class="skeleton" style="height:100px;"></div></div></div>';
 
-    var load = function () {
-      apiCall('listSafety', {}).then(function (res) {
-        var recs = res.records || [];
-        var rows = recs.map(function (r) {
-          var rc = r.RISK_LEVEL === 'Critical' || r.RISK_LEVEL === 'High' ? 'badge-err' : (r.RISK_LEVEL === 'Medium' ? 'badge-warn' : 'badge-ok');
-          return '<tr><td>' + esc(String(r.DATE || '').slice(0, 10)) + '</td><td>' + esc(r.OBSERVATION_TYPE) + '</td>' +
-            '<td><span class="badge ' + rc + '">' + esc(r.RISK_LEVEL) + '</span></td><td>' + esc(r.LOCATION) + '</td>' +
-            '<td>' + esc(r.OBSERVATION) + '</td><td>' + esc(r.CORRECTIVE_ACTION) + '</td>' +
-            '<td><span class="badge ' + (r.STATUS === 'CLOSED' ? 'badge-ok' : 'badge-warn') + '">' + esc(r.STATUS || 'OPEN') + '</span></td></tr>';
-        }).join('');
-        document.getElementById('safety-list-box').innerHTML = rows
-          ? '<div class="table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Type</th><th>Risk</th><th>Location</th><th>Observation</th><th>Corrective Action</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
-          : '<div class="empty-state"><h4>No safety observations recorded</h4><p>Log daily unsafe acts, conditions, or near-misses.</p></div>';
+    var readImageAsDataUrl = function (inputId) {
+      var el = document.getElementById(inputId);
+      if (!el || !el.files || !el.files[0]) return Promise.resolve('');
+      return new Promise(function (resolve) {
+        var r = new FileReader();
+        r.onload = function () {
+          apiCall('uploadAttachment', { module: 'SAFETY', fileName: el.files[0].name, mimeType: el.files[0].type, base64Data: r.result })
+            .then(function (u) { resolve(normalizeLogoUrl(u.attachment.DRIVE_URL)); })
+            .catch(function () { resolve(r.result); });
+        };
+        r.readAsDataURL(el.files[0]);
       });
     };
 
+    var load = function () {
+      apiCall('listSafety', {}).then(function (res) {
+        safetyRecs = res.records || [];
+        var rows = safetyRecs.map(function (r, idx) {
+          var rc = r.RISK_LEVEL === 'Critical' || r.RISK_LEVEL === 'High' ? 'badge-err' : (r.RISK_LEVEL === 'Medium' ? 'badge-warn' : 'badge-ok');
+          return '<tr><td>' + esc(String(r.DATE || '').slice(0, 10)) + '</td><td>' + esc(r.TBT_TOPIC || '-') + '</td><td>' + esc(r.OBSERVATION_TYPE) + '</td>' +
+            '<td><span class="badge ' + rc + '">' + esc(r.RISK_LEVEL) + '</span></td><td>' + esc(r.LOCATION) + '</td>' +
+            '<td>' + esc(r.OBSERVATION) + '</td><td>' + esc(r.CORRECTIVE_ACTION) + '</td>' +
+            '<td><span class="badge ' + (r.STATUS === 'CLOSED' ? 'badge-ok' : 'badge-warn') + '">' + esc(r.STATUS || 'OPEN') + '</span></td>' +
+            '<td><button class="btn btn-outline btn-sm" data-sf-pdf="' + idx + '">PDF</button></td></tr>';
+        }).join('');
+        document.getElementById('safety-list-box').innerHTML = rows
+          ? '<div class="table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>TBT Topic</th><th>Type</th><th>Risk</th><th>Location</th><th>Observation</th><th>Corrective Action</th><th>Status</th><th>Report</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+          : '<div class="empty-state"><h4>No HSE safety reports yet</h4><p>Log daily TBT, Good Practice, Unsafe Observations, Corrective Suggestions & Closing Photos.</p></div>';
+        document.querySelectorAll('[data-sf-pdf]').forEach(function (b) {
+          b.onclick = function () { printCorporateSafetyPdf([safetyRecs[Number(b.getAttribute('data-sf-pdf'))]]); };
+        });
+      });
+    };
+
+    function printCorporateSafetyPdf(list) {
+      if (!list.length) return showToast('No safety records to print.', 'warn');
+      setPrintOrientation('portrait');
+      var cfg = (STATE.bootstrap && STATE.bootstrap.config) || {};
+      var logo = normalizeLogoUrl(cfg.COMPANY_LOGO_URL || '');
+      var cards = list.map(function (r, idx) {
+        var photos = [
+          { lbl: 'Toolbox Talk (TBT) Photo', url: normalizeLogoUrl(r.TBT_PHOTO_URL) },
+          { lbl: 'Good Practice Observation Photo', url: normalizeLogoUrl(r.GOOD_PRACTICE_PHOTO_URL) },
+          { lbl: 'Unsafe / Bad Practice Observation Photo', url: normalizeLogoUrl(r.BAD_PRACTICE_PHOTO_URL || r.PHOTO_REFERENCES) },
+          { lbl: 'Closing / Rectification Photo', url: normalizeLogoUrl(r.CLOSING_PHOTO_URL) }
+        ].filter(function (p) { return !!p.url; });
+        return '<div style="border:1px solid #CBD5E1;border-radius:6px;padding:12px;margin-bottom:14px;page-break-inside:avoid;">' +
+          '<div style="display:flex;justify-content:space-between;border-bottom:1px solid #E2E8F0;padding-bottom:6px;margin-bottom:8px;">' +
+            '<strong>#' + (idx + 1) + ' · ' + esc(r.OBSERVATION_TYPE) + ' (' + esc(r.RISK_LEVEL) + ' Risk) — ' + esc(r.LOCATION || '-') + '</strong>' +
+            '<span>Date: ' + esc(String(r.DATE || '').slice(0, 10)) + ' | Status: <strong>' + esc(r.STATUS || 'OPEN') + '</strong></span></div>' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:10.5px;margin-bottom:8px;">' +
+            '<div><strong>TBT Topic:</strong> ' + esc(r.TBT_TOPIC || '-') + ' (Attendees: ' + esc(r.TBT_ATTENDEES || '0') + ')</div>' +
+            '<div><strong>Contractor:</strong> ' + esc(r.CONTRACTOR_NAME || '-') + ' | <strong>PPE Compliance:</strong> ' + esc(r.PPE_COMPLIANCE_PCT || '100') + '%</div>' +
+            '<div><strong>Good Practice:</strong> ' + esc(r.GOOD_PRACTICE_DESC || '-') + '</div>' +
+            '<div><strong>Bad Practice / Observation:</strong> ' + esc(r.OBSERVATION || '-') + '</div>' +
+            '<div><strong>Corrective Suggestion:</strong> ' + esc(r.CORRECTIVE_ACTION || '-') + '</div>' +
+            '<div><strong>Responsible:</strong> ' + esc(r.RESPONSIBLE_PERSON || '-') + ' | <strong>Target:</strong> ' + esc(r.TARGET_DATE || '-') + '</div>' +
+          '</div>' +
+          (photos.length ? '<div class="print-photo-grid">' + photos.map(function (p) {
+            return '<div class="print-photo-card"><div style="font-size:10px;font-weight:700;color:#334155;">' + esc(p.lbl) + '</div><img src="' + esc(p.url) + '" referrerpolicy="no-referrer"></div>';
+          }).join('') + '</div>' : '') +
+        '</div>';
+      }).join('');
+
+      document.getElementById('print-root').innerHTML =
+        '<div class="print-doc"><div class="print-header">' +
+          '<div style="display:flex;align-items:center;gap:12px;">' + (logo ? '<img src="' + esc(logo) + '" referrerpolicy="no-referrer" style="height:44px;">' : '') +
+          '<div><div style="font-size:17px;font-weight:800;color:' + esc(cfg.PRIMARY_COLOR || '#0B1528') + ';">' + esc(cfg.COMPANY_NAME || 'MASTER OF SITE') + '</div><div>Corporate HSE & Safety Compliance Report</div></div></div>' +
+          '<div style="text-align:right;"><strong>HEALTH, SAFETY & ENVIRONMENT (HSE)</strong><br><small>Generated: ' + new Date().toLocaleString('en-IN') + '</small></div></div>' +
+          cards +
+          '<div class="print-sigs"><div class="print-sig-line">Safety Officer</div><div class="print-sig-line">Site In-Charge</div><div class="print-sig-line">Project Head / HSE Manager</div></div>' +
+          '<div class="print-footer"><span>' + esc(cfg.REPORT_FOOTER || 'MASTER OF SITE — HSE Report') + '</span><span>Corporate HSE PDF</span></div></div>';
+      window.print();
+    }
+
+    document.getElementById('sf-pdf-btn').onclick = function () { printCorporateSafetyPdf(safetyRecs); };
+    document.getElementById('sf-pptx-btn').onclick = function () {
+      if (!safetyRecs.length) return showToast('No safety records to export to PowerPoint.', 'warn');
+      var slides = safetyRecs.slice(0, 15).map(function (r, idx) {
+        return {
+          title: 'HSE Observation #' + (idx + 1) + ' — ' + (r.OBSERVATION_TYPE || 'Safety') + ' (' + (r.RISK_LEVEL || '') + ')',
+          subtitle: 'Date: ' + String(r.DATE || '').slice(0, 10) + ' | Location: ' + (r.LOCATION || '-') + ' | Status: ' + (r.STATUS || 'OPEN'),
+          bullets: [
+            'Toolbox Talk (TBT): ' + (r.TBT_TOPIC || '-') + ' (Attendees: ' + (r.TBT_ATTENDEES || 0) + ' | PPE Compliance: ' + (r.PPE_COMPLIANCE_PCT || 100) + '%)',
+            'Good Practice: ' + (r.GOOD_PRACTICE_DESC || 'Recorded on site'),
+            'Bad Practice / Unsafe Observation: ' + (r.OBSERVATION || '-'),
+            'Corrective Suggestion: ' + (r.CORRECTIVE_ACTION || '-'),
+            'Responsible Person: ' + (r.RESPONSIBLE_PERSON || '-') + ' | Target Closure: ' + (r.TARGET_DATE || '-'),
+            'Photo Evidence Links: ' + [r.TBT_PHOTO_URL ? 'TBT' : '', r.GOOD_PRACTICE_PHOTO_URL ? 'Good Practice' : '', r.BAD_PRACTICE_PHOTO_URL ? 'Observation' : '', r.CLOSING_PHOTO_URL ? 'Closing' : ''].filter(Boolean).join(', ') || 'Logged in register'
+          ]
+        };
+      });
+      exportCorporatePptx('MOS_Corporate_Safety_Report_' + todayStr() + '.pptx', 'CORPORATE HSE & SAFETY REPORT', slides);
+      showToast('Corporate Branded Safety PowerPoint (.pptx) downloaded!');
+    };
+
     document.getElementById('add-safety-btn').onclick = function () {
-      openModal('Log Safety Observation',
+      openModal('Log Corporate HSE & TBT Safety Report',
         '<div class="form-grid">' +
           '<div class="field"><label>Project</label><select id="sf-proj">' + projects.map(function (p) { return '<option value="' + esc(p.PROJECT_ID) + '">' + esc(p.PROJECT_NAME) + '</option>'; }).join('') + '</select></div>' +
           '<div class="field"><label>Site</label><select id="sf-site">' + sites.map(function (s) { return '<option value="' + esc(s.SITE_ID) + '">' + esc(s.SITE_NAME) + '</option>'; }).join('') + '</select></div>' +
           '<div class="field"><label>Date</label><input type="date" id="sf-date" value="' + todayStr() + '"></div>' +
-          '<div class="field"><label>Type</label><select id="sf-type"><option>Unsafe Act</option><option>Unsafe Condition</option><option>Near-Miss</option><option>Incident</option><option>Good Practice</option></select></div>' +
+          '<div class="field"><label>Observation Type</label><select id="sf-type"><option>Unsafe Act</option><option>Unsafe Condition</option><option>Near-Miss</option><option>Incident</option><option>Good Practice</option></select></div>' +
           '<div class="field"><label>Risk Level</label><select id="sf-risk"><option>Low</option><option>Medium</option><option>High</option><option>Critical</option></select></div>' +
           '<div class="field"><label>Location</label><input id="sf-loc"></div>' +
           '<div class="field"><label>Contractor</label><input id="sf-cont"></div>' +
+          '<div class="field"><label>PTW / Permit No</label><input id="sf-ptw"></div>' +
+          '<div class="field"><label>TBT Topic</label><input id="sf-tbt-topic" placeholder="e.g. Working at Height"></div>' +
+          '<div class="field"><label>TBT Attendees</label><input type="number" id="sf-tbt-cnt" value="10"></div>' +
+          '<div class="field"><label>PPE Compliance %</label><input type="number" id="sf-ppe" value="100" min="0" max="100"></div>' +
           '<div class="field"><label>Responsible Person</label><input id="sf-resp"></div>' +
           '<div class="field"><label>Target Date</label><input type="date" id="sf-tdate"></div>' +
-          '<div class="field"><label>Observation Photo</label><input type="file" id="sf-photo" accept="image/*"></div>' +
+          '<div class="field"><label>Status</label><select id="sf-status"><option>OPEN</option><option>IN_PROGRESS</option><option>CLOSED</option></select></div>' +
         '</div>' +
-        '<div class="field" style="margin-top:10px;"><label>Observation Details *</label><textarea id="sf-obs"></textarea></div>' +
-        '<div class="field" style="margin-top:10px;"><label>Corrective Action</label><textarea id="sf-act"></textarea></div>',
+        '<div class="form-grid" style="margin-top:10px;">' +
+          '<div class="field"><label>TBT Photo</label><input type="file" id="sf-photo-tbt" accept="image/*"></div>' +
+          '<div class="field"><label>Good Practice Photo</label><input type="file" id="sf-photo-good" accept="image/*"></div>' +
+          '<div class="field"><label>Bad Practice / Observation Photo</label><input type="file" id="sf-photo-bad" accept="image/*"></div>' +
+          '<div class="field"><label>Closing / Rectification Photo</label><input type="file" id="sf-photo-close" accept="image/*"></div>' +
+        '</div>' +
+        '<div class="field" style="margin-top:10px;"><label>Good Practice Observation</label><textarea id="sf-good-desc"></textarea></div>' +
+        '<div class="field" style="margin-top:10px;"><label>Bad Practice / Unsafe Observation *</label><textarea id="sf-obs"></textarea></div>' +
+        '<div class="field" style="margin-top:10px;"><label>Corrective Suggestion / Action</label><textarea id="sf-act"></textarea></div>',
         '<button class="btn btn-outline" onclick="document.getElementById(\'modal-close-x\').click()">Cancel</button>' +
-        '<button class="btn btn-primary" id="sf-save">Save Observation</button>'
+        '<button class="btn btn-primary" id="sf-save">Save HSE Report</button>'
       );
       document.getElementById('sf-save').onclick = function () {
         var obs = document.getElementById('sf-obs').value.trim();
         if (!obs) return showToast('Observation details required.', 'error');
-        var recId = genUuid();
-        var fileInput = document.getElementById('sf-photo');
-        var uploadPromise = Promise.resolve('');
-        if (fileInput.files && fileInput.files[0]) {
-          uploadPromise = new Promise(function (resolve) {
-            var reader = new FileReader();
-            reader.onload = function () {
-              apiCall('uploadAttachment', {
-                module: 'SAFETY', recordId: recId, fileName: fileInput.files[0].name,
-                mimeType: fileInput.files[0].type, base64Data: reader.result
-              }).then(function (u) { resolve(u.attachment.DRIVE_URL); }).catch(function () { resolve(''); });
-            };
-            reader.readAsDataURL(fileInput.files[0]);
-          });
-        }
-        uploadPromise.then(function (photoUrl) {
+        Promise.all([
+          readImageAsDataUrl('sf-photo-tbt'), readImageAsDataUrl('sf-photo-good'),
+          readImageAsDataUrl('sf-photo-bad'), readImageAsDataUrl('sf-photo-close')
+        ]).then(function (urls) {
           return apiCall('saveSafety', {
             record: {
-              OBSERVATION_ID: recId,
+              OBSERVATION_ID: genUuid(),
               PROJECT_ID: document.getElementById('sf-proj').value,
               SITE_ID: document.getElementById('sf-site').value,
               DATE: document.getElementById('sf-date').value,
@@ -2286,33 +2784,55 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
               RISK_LEVEL: document.getElementById('sf-risk').value,
               LOCATION: document.getElementById('sf-loc').value.trim(),
               CONTRACTOR_NAME: document.getElementById('sf-cont').value.trim(),
+              PERMIT_NO: document.getElementById('sf-ptw').value.trim(),
+              TBT_TOPIC: document.getElementById('sf-tbt-topic').value.trim(),
+              TBT_ATTENDEES: Number(document.getElementById('sf-tbt-cnt').value) || 0,
+              PPE_COMPLIANCE_PCT: Number(document.getElementById('sf-ppe').value) || 100,
               RESPONSIBLE_PERSON: document.getElementById('sf-resp').value.trim(),
               TARGET_DATE: document.getElementById('sf-tdate').value,
+              GOOD_PRACTICE_DESC: document.getElementById('sf-good-desc').value.trim(),
               OBSERVATION: obs,
               CORRECTIVE_ACTION: document.getElementById('sf-act').value.trim(),
-              PHOTO_REFERENCES: photoUrl,
+              TBT_PHOTO_URL: urls[0], GOOD_PRACTICE_PHOTO_URL: urls[1],
+              BAD_PRACTICE_PHOTO_URL: urls[2], CLOSING_PHOTO_URL: urls[3], PHOTO_REFERENCES: urls[2],
               SUPERVISOR_NAME: STATE.user.fullName,
-              STATUS: 'OPEN'
+              STATUS: document.getElementById('sf-status').value
             }
           });
-        }).then(function () { closeModal(); showToast('Safety observation logged.'); load(); })
+        }).then(function () { closeModal(); showToast('HSE safety report saved with photos.'); load(); })
           .catch(function (e) { showToast(e.message, 'error'); });
       };
     };
     load();
   }
 
+  function printGenericCorporateReport(title, subtitle, headers, rows, sigLabels) {
+    setPrintOrientation('portrait');
+    var cfg = (STATE.bootstrap && STATE.bootstrap.config) || {};
+    var logo = normalizeLogoUrl(cfg.COMPANY_LOGO_URL || '');
+    document.getElementById('print-root').innerHTML =
+      '<div class="print-doc"><div class="print-header">' +
+        '<div style="display:flex;align-items:center;gap:12px;">' + (logo ? '<img src="' + esc(logo) + '" referrerpolicy="no-referrer" style="height:44px;">' : '') +
+        '<div><div style="font-size:17px;font-weight:800;color:' + esc(cfg.PRIMARY_COLOR || '#0B1528') + ';">' + esc(cfg.COMPANY_NAME || 'MASTER OF SITE') + '</div><div>' + esc(subtitle) + '</div></div></div>' +
+        '<div style="text-align:right;"><strong>' + esc(title) + '</strong><br><small>Generated: ' + new Date().toLocaleString('en-IN') + '</small></div></div>' +
+      '<table class="print-table"><thead><tr>' + headers.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead>' +
+      '<tbody>' + rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>' +
+      '<div class="print-sigs">' + (sigLabels || ['Prepared By', 'Department In-Charge', 'Authorized Signatory']).map(function (s) { return '<div class="print-sig-line">' + esc(s) + '</div>'; }).join('') + '</div>' +
+      '<div class="print-footer"><span>' + esc(cfg.REPORT_FOOTER || 'MASTER OF SITE — Authorized Corporate Record') + '</span><span>' + esc(title) + '</span></div></div>';
+    window.print();
+  }
+
   function renderMaterialsView() {
     var ws = document.getElementById('workspace');
     var projects = (STATE.bootstrap && STATE.bootstrap.projects) || [];
     ws.innerHTML = '<div class="panel"><div class="panel-head"><div class="panel-title">Material Store & Stock Balance</div>' +
-      '<div style="display:flex;gap:8px;"><button class="btn btn-outline btn-sm" id="add-mat-btn">+ New Material</button><button class="btn btn-primary btn-sm" id="add-mtx-btn">+ Receipt / Issue / Return</button></div></div>' +
+      '<div style="display:flex;gap:8px;"><button class="btn btn-navy btn-sm" id="mat-pdf-btn">Stock Report PDF</button><button class="btn btn-outline btn-sm" id="add-mat-btn">+ New Material</button><button class="btn btn-primary btn-sm" id="add-mtx-btn">+ Receipt / Issue / Return</button></div></div>' +
       '<div class="panel-body" id="mat-box"><div class="skeleton" style="height:100px;"></div></div></div>';
 
     var currentMaterials = [];
     var load = function () {
       apiCall('getMaterialSummary', {}).then(function (res) {
-        currentMaterials = res.materials || [];
+        currentMaterials = res.materials || []; var curStock = res.stock || []; document.getElementById("mat-pdf-btn").onclick = function () { printGenericCorporateReport("MATERIAL STORE & STOCK LEDGER", "Project Store Inventory & Low-Stock Alerts", ["Code", "Material", "Category", "Received", "Issued", "Returned", "Balance", "Status"], curStock.map(function (s) { return [s.MATERIAL_CODE, s.MATERIAL_NAME, s.CATEGORY, s.RECEIVED, s.ISSUED, s.RETURNED, s.BALANCE + " " + s.UNIT, s.LOW_STOCK ? "LOW STOCK" : "Healthy"]; }), ["Store Officer", "Site Engineer", "Project Manager"]); };
         var rows = (res.stock || []).map(function (s) {
           return '<tr><td><strong>' + esc(s.MATERIAL_CODE) + '</strong></td><td>' + esc(s.MATERIAL_NAME) + '</td><td>' + esc(s.CATEGORY) + '</td>' +
             '<td class="num">' + fmtNum(s.RECEIVED, 2) + '</td><td class="num">' + fmtNum(s.ISSUED, 2) + '</td><td class="num">' + fmtNum(s.RETURNED, 2) + '</td>' +
@@ -2384,14 +2904,14 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
     var ws = document.getElementById('workspace');
     var projects = (STATE.bootstrap && STATE.bootstrap.projects) || [];
     ws.innerHTML = '<div class="panel"><div class="panel-head"><div class="panel-title">Equipment Fleet & Utilization Logs</div>' +
-      '<div style="display:flex;gap:8px;"><button class="btn btn-outline btn-sm" id="add-eq-btn">+ Add Equipment</button><button class="btn btn-primary btn-sm" id="add-eqlog-btn">+ Log Utilization</button></div></div>' +
+      '<div style="display:flex;gap:8px;"><button class="btn btn-navy btn-sm" id="eq-pdf-btn">Fleet Report PDF</button><button class="btn btn-outline btn-sm" id="add-eq-btn">+ Add Equipment</button><button class="btn btn-primary btn-sm" id="add-eqlog-btn">+ Log Utilization</button></div></div>' +
       '<div class="panel-body" id="eq-box"><div class="skeleton" style="height:100px;"></div></div></div>';
 
     var eqList = [];
     var load = function () {
       Promise.all([apiCall('listEquipment', {}), apiCall('listEquipmentLogs', {})]).then(function (arr) {
         eqList = arr[0].records || [];
-        var logs = arr[1].records || [];
+        var logs = arr[1].records || []; document.getElementById("eq-pdf-btn").onclick = function () { printGenericCorporateReport("EQUIPMENT UTILIZATION & FUEL REPORT", "Plant & Machinery Operations Summary", ["Date", "Equipment", "Operator", "Working Hrs", "Idle Hrs", "Fuel (L)"], logs.map(function (l) { var eq = eqList.find(function (e) { return e.EQUIPMENT_ID === l.EQUIPMENT_ID; }); return [String(l.DATE || "").slice(0, 10), eq ? eq.EQUIPMENT_NAME : l.EQUIPMENT_ID, l.OPERATOR || "-", l.WORKING_HOURS || 0, l.IDLE_HOURS || 0, l.FUEL_CONSUMPTION || 0]; }), ["Equipment Officer", "P&M In-Charge", "Project Manager"]); };
         var rows = logs.map(function (l) {
           var eq = eqList.find(function (e) { return e.EQUIPMENT_ID === l.EQUIPMENT_ID; });
           var work = Number(l.WORKING_HOURS) || 0, idle = Number(l.IDLE_HOURS) || 0;
@@ -2465,12 +2985,12 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
     var projects = (STATE.bootstrap && STATE.bootstrap.projects) || [];
     var sites = (STATE.bootstrap && STATE.bootstrap.sites) || [];
     ws.innerHTML = '<div class="panel"><div class="panel-head"><div class="panel-title">Planning Targets vs Actual DPR Progress</div>' +
-      '<button class="btn btn-primary btn-sm" id="add-tgt-btn">+ Set Daily Target</button></div>' +
+      '<div style="display:flex;gap:8px;"><button class="btn btn-navy btn-sm" id="plan-pdf-btn">Progress PDF</button><button class="btn btn-outline btn-sm" id="plan-pptx-btn">Progress PPT (.pptx)</button><button class="btn btn-primary btn-sm" id="add-tgt-btn">+ Set Daily Target</button></div></div>' +
       '<div class="panel-body" id="plan-box"><div class="skeleton" style="height:100px;"></div></div></div>';
 
     var load = function () {
       apiCall('getPlanningProgress', {}).then(function (res) {
-        var rows = (res.progress || []).map(function (p) {
+        var pList = res.progress || []; document.getElementById("plan-pdf-btn").onclick = function () { printGenericCorporateReport("PLANNING & PROGRESS ACHIEVEMENT REPORT", "Planned vs Actual Production Variance", ["Date", "Project", "Trade", "Work Item", "Planned", "Actual", "Achievement %"], pList.map(function (p) { return [String(p.DATE || "").slice(0, 10), lookupProjectName(p.PROJECT_ID), p.TRADE, p.WORK_ITEM, p.PLANNED_QTY + " " + p.UNIT, p.ACTUAL_QTY + " " + p.UNIT, p.ACHIEVEMENT_PCT + "%"]; }), ["Planning Engineer", "Site Manager", "Project Director"]); }; document.getElementById("plan-pptx-btn").onclick = function () { exportCorporatePptx("MOS_Planning_Progress_" + todayStr() + ".pptx", "PLANNING & PROGRESS REVIEW", pList.slice(0, 12).map(function (p) { return { title: p.TRADE + " — " + (p.WORK_ITEM || "Target"), subtitle: lookupProjectName(p.PROJECT_ID) + " | " + String(p.DATE || "").slice(0, 10), bullets: ["Planned Quantity: " + p.PLANNED_QTY + " " + p.UNIT, "Actual DPR Output: " + p.ACTUAL_QTY + " " + p.UNIT, "Achievement: " + p.ACHIEVEMENT_PCT + "%", "Variance: " + p.VARIANCE + " " + p.UNIT] }; })); }; var rows = pList.map(function (p) {
           var cls = p.ACHIEVEMENT_PCT >= 100 ? 'badge-ok' : (p.ACHIEVEMENT_PCT >= 75 ? 'badge-warn' : 'badge-err');
           return '<tr><td>' + esc(String(p.DATE || '').slice(0, 10)) + '</td><td>' + esc(lookupProjectName(p.PROJECT_ID)) + '</td>' +
             '<td>' + esc(p.TRADE) + '</td><td>' + esc(p.WORK_ITEM) + '</td>' +
@@ -2517,7 +3037,7 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
   function renderHrView() {
     var ws = document.getElementById('workspace');
     ws.innerHTML = '<div class="panel"><div class="panel-head"><div class="panel-title">HR & Site Attendance Register</div>' +
-      '<button class="btn btn-outline btn-sm" id="hr-exp-btn">Export Attendance (.xlsx)</button></div>' +
+      '<div style="display:flex;gap:8px;"><button class="btn btn-navy btn-sm" id="hr-pdf-btn">Attendance PDF</button><button class="btn btn-outline btn-sm" id="hr-exp-btn">Export Excel (.xlsx)</button></div></div>' +
       '<div class="panel-body" id="hr-box"><div class="skeleton" style="height:100px;"></div></div></div>';
     apiCall('listCheckIn', {}).then(function (res) {
       var recs = res.records || [];
@@ -2530,7 +3050,7 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
       document.getElementById('hr-box').innerHTML = rows
         ? '<div class="table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Project</th><th>Shift</th><th>Trade</th><th>Supervisor</th><th class="num">Hours</th><th class="num">Skilled/Helper</th><th class="num">Total</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
         : '<div class="empty-state"><h4>No check-in attendance logs</h4><p>Check-ins logged from Field Operations appear here automatically.</p></div>';
-      document.getElementById('hr-exp-btn').onclick = function () {
+      document.getElementById('hr-pdf-btn').onclick = function () { printGenericCorporateReport('HR & SITE ATTENDANCE MUSTER REPORT', 'Daily Shift Check-In & Manpower Deployment', ['Date', 'Project', 'Shift', 'Trade', 'Supervisor', 'In / Out', 'Skilled/Helper', 'Total'], recs.map(function (r) { return [String(r.DATE || '').slice(0, 10), lookupProjectName(r.PROJECT_ID), r.SHIFT, r.TRADE, r.SUPERVISOR_NAME, (r.CHECK_IN_TIME || '-') + ' / ' + (r.CHECK_OUT_TIME || '-'), (r.SKILLED_COUNT || 0) + ' / ' + (r.HELPER_COUNT || 0), r.TOTAL_MANPOWER || 0]; }), ['HR Officer', 'Time Office', 'Project Manager']); }; document.getElementById('hr-exp-btn').onclick = function () {
         if (!recs.length) return showToast('No records to export.', 'warn');
         exportXlsx('MOS_Attendance_' + todayStr() + '.xlsx', 'Attendance',
           ['Date', 'Project', 'Shift', 'Trade', 'Supervisor', 'Hours', 'Skilled', 'Helper', 'Total', 'Workers'],
@@ -2714,7 +3234,7 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
           '<div class="field"><label>Application Name</label><input id="cf-app" value="' + esc(c.APP_NAME || 'MASTER OF SITE') + '"></div>' +
           '<div class="field"><label>Company Name</label><input id="cf-comp" value="' + esc(c.COMPANY_NAME || '') + '"></div>' +
           '<div class="field"><label>Company Tagline</label><input id="cf-tag" value="' + esc(c.COMPANY_TAGLINE || '') + '"></div>' +
-          '<div class="field"><label>Company Logo URL</label><input id="cf-logo" value="' + esc(c.COMPANY_LOGO_URL || '') + '"></div>' +
+          '<div class="field"><label>Company Logo URL (Direct or Google Drive share link)</label><input id="cf-logo" value="' + esc(c.COMPANY_LOGO_URL || '') + '" placeholder="https://... or Drive link"></div><div class="field"><label>Or Upload Logo Image (Instant Visible Preview)</label><input type="file" id="cf-logo-file" accept="image/*"></div>' +
           '<div class="field"><label>Primary Brand Color</label><input type="color" id="cf-pcol" value="' + esc(c.PRIMARY_COLOR || '#0B1528') + '"></div>' +
           '<div class="field"><label>Accent Color</label><input type="color" id="cf-acol" value="' + esc(c.ACCENT_COLOR || '#0D9488') + '"></div>' +
           '<div class="field"><label>GSTIN</label><input id="cf-gstin" value="' + esc(c.COMPANY_GSTIN || '') + '"></div>' +
@@ -2727,6 +3247,23 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
           '<div class="field"><label>Report Footer</label><input id="cf-rfoot" value="' + esc(c.REPORT_FOOTER || '') + '"></div>' +
           '<div class="field"><label>Invoice Footer</label><input id="cf-ifoot" value="' + esc(c.INVOICE_FOOTER || '') + '"></div>' +
         '</div></div></div>';
+      document.getElementById('cf-logo-file').onchange = function () {
+        var f = this.files[0]; if (!f) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          var img = new Image();
+          img.onload = function () {
+            var cv = document.createElement('canvas');
+            var maxW = 240, scale = Math.min(1, maxW / img.width);
+            cv.width = Math.round(img.width * scale); cv.height = Math.round(img.height * scale);
+            cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+            document.getElementById('cf-logo').value = cv.toDataURL('image/png');
+            showToast('Logo image prepared! Click "Save Branding & Config" to apply.');
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(f);
+      };
       document.getElementById('save-brand-btn').onclick = function () {
         var patch = {
           APP_NAME: document.getElementById('cf-app').value.trim(),
@@ -2856,7 +3393,7 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
         '<div class="field"><label>Account Status</label><select id="u-active"><option value="true"' + (!existing || existing.ACTIVE ? ' selected' : '') + '>Active</option><option value="false"' + (existing && !existing.ACTIVE ? ' selected' : '') + '>Deactivated</option></select></div>' +
         '<div class="field"><label>Assigned Project (Optional)</label><select id="u-proj"><option value="">All Projects</option>' + projects.map(function (p) { return '<option value="' + esc(p.PROJECT_ID) + '">' + esc(p.PROJECT_NAME) + '</option>'; }).join('') + '</select></div>' +
         '<div class="field"><label>Assigned Site (Optional)</label><select id="u-site"><option value="">All Sites</option>' + sites.map(function (s) { return '<option value="' + esc(s.SITE_ID) + '">' + esc(s.SITE_NAME) + '</option>'; }).join('') + '</select></div>' +
-        '<div class="field"><label>Assigned Trades (comma-sep, blank=all)</label><input id="u-trades" placeholder="SCAFFOLDING,PAINTING"></div>' +
+        '<div class="field" style="grid-column:1/-1;"><label>Assigned Trades (Select one or multiple; leave unchecked for all)</label><div style="display:flex;flex-wrap:wrap;gap:12px;padding:8px 0;"><label style="display:flex;align-items:center;gap:5px;"><input type="checkbox" class="u-tr-chk" value="SCAFFOLDING"> Scaffolding</label><label style="display:flex;align-items:center;gap:5px;"><input type="checkbox" class="u-tr-chk" value="PAINTING"> Painting</label><label style="display:flex;align-items:center;gap:5px;"><input type="checkbox" class="u-tr-chk" value="ROOF_SHEETING"> Roof Sheeting</label><label style="display:flex;align-items:center;gap:5px;"><input type="checkbox" class="u-tr-chk" value="CIVIL_WORK"> Civil Work</label></div></div><div class="field" style="grid-column:1/-1;"><label>Assigned Special Modules (Admin-controlled access)</label><div style="display:flex;flex-wrap:wrap;gap:12px;padding:4px 0;"><label style="display:flex;align-items:center;gap:5px;"><input type="checkbox" class="u-mod-chk" value="SAFETY"> Safety</label><label style="display:flex;align-items:center;gap:5px;"><input type="checkbox" class="u-mod-chk" value="MATERIALS"> Materials</label><label style="display:flex;align-items:center;gap:5px;"><input type="checkbox" class="u-mod-chk" value="EQUIPMENT"> Equipment</label><label style="display:flex;align-items:center;gap:5px;"><input type="checkbox" class="u-mod-chk" value="PLANNING"> Planning</label><label style="display:flex;align-items:center;gap:5px;"><input type="checkbox" class="u-mod-chk" value="HR_ATTENDANCE"> HR Attendance</label><label style="display:flex;align-items:center;gap:5px;"><input type="checkbox" class="u-mod-chk" value="BILLING"> Billing</label></div></div>' +
       '</div>',
       '<button class="btn btn-outline" onclick="document.getElementById(\'modal-close-x\').click()">Cancel</button>' +
       '<button class="btn btn-primary" id="u-save-btn">Save User</button>'
@@ -2874,7 +3411,8 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
         ASSIGNMENTS: {
           PROJECT_ID: document.getElementById('u-proj').value,
           SITE_ID: document.getElementById('u-site').value,
-          ASSIGNED_TRADES: document.getElementById('u-trades').value.trim().toUpperCase()
+          ASSIGNED_TRADES: Array.from(document.querySelectorAll('.u-tr-chk:checked')).map(function (c) { return c.value; }).join(','),
+          ASSIGNED_MODULES: Array.from(document.querySelectorAll('.u-mod-chk:checked')).map(function (c) { return c.value; }).join(',')
         }
       };
       apiCall('saveUser', { user: uObj }).then(function () {
@@ -2953,25 +3491,7 @@ table.data-table tbody tr:hover { background: #F8FAFC; }
     );
   };
 
-  document.getElementById('server-cfg-btn').onclick = function () {
-    openModal('Deployment Server Configuration',
-      '<div class="field"><label>Google Apps Script Web App URL</label><input id="cfg-api-url" value="' + esc(STATE.apiUrl) + '"></div>' +
-      '<p style="font-size:12px;color:var(--text-muted);margin-top:8px;">Deployment URL is stored locally for this device. No credentials are stored here.</p>',
-      '<button class="btn btn-outline" id="cfg-reset-url">Reset Default</button><button class="btn btn-primary" id="cfg-save-url">Save URL</button>'
-    );
-    document.getElementById('cfg-reset-url').onclick = function () {
-      document.getElementById('cfg-api-url').value = DEFAULT_WEB_APP_URL;
-    };
-    document.getElementById('cfg-save-url').onclick = function () {
-      var u = document.getElementById('cfg-api-url').value.trim();
-      if (!u) return;
-      STATE.apiUrl = u;
-      localStorage.setItem('mos_api_url', u);
-      closeModal();
-      showToast('Deployment server URL updated.');
-    };
-  };
-
+  
   document.getElementById('logout-btn').onclick = function () {
     apiCall('logout', {}).catch(function () {}).finally(function () {
       handleForceLogout('Signed out successfully.');
