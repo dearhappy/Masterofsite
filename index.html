@@ -473,6 +473,367 @@
     .branded-print-box {
       background: #fff; border: 2px solid var(--navy); border-radius: 8px; padding: 16px; color: #0f172a;
     }
+
+    /* === MASTER OF SITE v4.2 — CORPORATE NAVY BLUE & DYNAMIC VISUALS === */
+    :root {
+      --navy: #0a1d37;
+      --navy-light: #122d52;
+      --navy-mid: #163661;
+      --accent: #1d4ed8;
+      --sky: #38bdf8;
+      --green: #059669;
+      --red: #dc2626;
+      --blue: #2563eb;
+      --bg: #eef3f9;
+      --card: #ffffff;
+      --border: rgba(10, 29, 55, 0.12);
+      --text: #0a1d37;
+      --muted: #526581;
+    }
+
+    body {
+      background: var(--bg);
+      background-image: radial-gradient(rgba(10, 29, 55, 0.035) 1px, transparent 1px);
+      background-size: 22px 22px;
+      color: var(--text);
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, #07162b 0%, #0d2546 60%, #12315c 100%);
+      border-bottom: 2px solid rgba(56, 189, 248, 0.32);
+      box-shadow: 0 4px 16px rgba(7, 22, 43, 0.28);
+    }
+    .brand-badge {
+      background: #ffffff;
+      color: var(--navy);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+    .brand-sub { color: #b8cde8; }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 4px 18px rgba(10, 29, 55, 0.05);
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
+    }
+    .card-title {
+      color: var(--navy);
+      letter-spacing: -0.01em;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0a1d37 0%, #153562 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(10, 29, 55, 0.22);
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-accent {
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(29, 78, 216, 0.24);
+    }
+    .btn-outline {
+      border-color: rgba(10, 29, 55, 0.2);
+      color: var(--navy);
+      background: #ffffff;
+    }
+    .btn-outline:hover { background: #f1f6fd; border-color: #1d4ed8; }
+
+    th {
+      background: #0a1d37 !important;
+      color: #ffffff !important;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    /* Smooth View Entry Animation */
+    .view:not(.hidden) {
+      animation: mosViewEnter 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes mosViewEnter {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Dynamic Live Pulse Dot */
+    .mos-pulse {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7);
+      animation: mosPulseAnim 2s infinite;
+      vertical-align: middle;
+      margin-right: 5px;
+    }
+    .mos-pulse.green {
+      background: #10b981;
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+    }
+    @keyframes mosPulseAnim {
+      0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.65); }
+      70% { box-shadow: 0 0 0 7px rgba(56, 189, 248, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+    }
+
+    /* Enhanced Corporate KPI Cards */
+    .kpi {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-top: 3.5px solid #0a1d37;
+      border-radius: 13px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      box-shadow: 0 4px 14px rgba(10, 29, 55, 0.06);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .kpi:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(10, 29, 55, 0.1); }
+    .kpi.green { border-top-color: #059669; }
+    .kpi.amber { border-top-color: #1d4ed8; }
+    .kpi.blue { border-top-color: #0284c7; }
+    .kpi-val { color: #0a1d37; font-weight: 900; letter-spacing: -0.02em; }
+
+    /* Sleek Symbol-Free Dynamic Navigation Drawer */
+    .nav-drawer {
+      background: #ffffff;
+      border-right: 1px solid rgba(10, 29, 55, 0.14);
+      box-shadow: 12px 0 36px rgba(7, 22, 43, 0.28);
+      width: 300px;
+      max-width: 86vw;
+    }
+    .drawer-head {
+      background: linear-gradient(145deg, #07162b 0%, #0f2b4e 100%);
+      border-bottom: 2px solid rgba(56, 189, 248, 0.35);
+      padding: 18px 16px;
+    }
+    .drawer-nav {
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .drawer-section-lbl {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      color: #64748b;
+      padding: 10px 12px 4px;
+    }
+    .drawer-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px 11px 16px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: #0a1d37;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+    .drawer-item::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 18%;
+      bottom: 18%;
+      width: 3.5px;
+      border-radius: 0 4px 4px 0;
+      background: #1d4ed8;
+      transform: scaleY(0);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .drawer-item:hover {
+      background: #f0f5fc;
+      transform: translateX(3px);
+    }
+    .drawer-item:hover::before {
+      transform: scaleY(0.65);
+    }
+    .drawer-item.active {
+      background: linear-gradient(90deg, rgba(10, 29, 55, 0.08) 0%, rgba(29, 78, 216, 0.04) 100%);
+      border-color: rgba(10, 29, 55, 0.12);
+      color: #0a1d37;
+    }
+    .drawer-item.active::before {
+      transform: scaleY(1);
+      background: #0a1d37;
+    }
+    .drawer-item-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #0a1d37;
+    }
+    .drawer-item-sub {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 2px;
+      font-weight: 500;
+    }
+    .drawer-item-tag {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: #e2ecf8;
+      color: #0f2b4e;
+      flex-shrink: 0;
+    }
+    .drawer-item.active .drawer-item-tag {
+      background: #0a1d37;
+      color: #ffffff;
+    }
+    .drawer-foot {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      background: #f8fafd;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Dynamic Visual Telemetry Panel */
+    .dyn-viz-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 16px;
+      align-items: center;
+    }
+    @media (max-width: 700px) {
+      .dyn-viz-grid { grid-template-columns: 1fr; }
+    }
+    .dyn-donut-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 12px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #07162b 0%, #102a4c 100%);
+      color: #ffffff;
+    }
+    .dyn-donut-svg {
+      width: 96px;
+      height: 96px;
+      flex-shrink: 0;
+      transform: rotate(-90deg);
+    }
+    .dyn-donut-seg {
+      transition: stroke-dasharray 0.65s cubic-bezier(0.22, 1, 0.36, 1), stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .dyn-legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11.5px;
+      margin-bottom: 5px;
+    }
+    .dyn-legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      display: inline-block;
+      margin-right: 6px;
+    }
+    .dyn-bars-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .dyn-bar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .dyn-bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #0a1d37;
+    }
+    .dyn-bar-track {
+      height: 9px;
+      border-radius: 999px;
+      background: #e2eaf4;
+      overflow: hidden;
+    }
+    .dyn-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0a1d37 0%, #2563eb 100%);
+      transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Corporate Invoice Tax Controls & Live Preview */
+    .inv-tax-box {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 640px) {
+      .inv-tax-box { grid-template-columns: 1fr; }
+    }
+    .inv-tax-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #f8fbff;
+    }
+    .inv-tax-card label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      font-size: 12px;
+      font-weight: 800;
+      color: #0a1d37;
+      cursor: pointer;
+    }
+    .inv-tax-card input[type="number"] {
+      width: 62px;
+      padding: 4px 6px;
+      border: 1px solid rgba(10, 29, 55, 0.22);
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: right;
+    }
+    .inv-live-shell {
+      border: 1px solid rgba(10, 29, 55, 0.18);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: 0 8px 28px rgba(10, 29, 55, 0.08);
+      margin-bottom: 12px;
+    }
+    .inv-live-bar {
+      background: #f1f6fd;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #0a1d37;
+    }
+
   </style>
 </head>
 <body>
@@ -585,8 +946,8 @@
       </div>
       <div id="drawerNavList" class="drawer-nav"></div>
       <div class="drawer-foot">
-        <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="toggleNavDrawer(false); refreshCurrentView(true);">↻ Sync Latest Data</button>
-        <button type="button" class="btn btn-red btn-sm" style="width:100%;" onclick="toggleNavDrawer(false); doLogout();">🚪 Logout / Sign Out</button>
+        <button type="button" class="btn btn-outline btn-sm" style="width:100%;font-weight:700;" onclick="toggleNavDrawer(false); refreshCurrentView(true);">Sync Latest Data</button>
+        <button type="button" class="btn btn-red btn-sm" style="width:100%;font-weight:700;" onclick="toggleNavDrawer(false); doLogout();">Sign Out</button>
       </div>
     </aside>
 
@@ -956,6 +1317,37 @@
           <div class="kpi blue"><div id="kpiJobs" class="kpi-val">0</div><div class="kpi-lbl">DPR Jobs Logged</div></div>
         </div>
 
+        <div id="admDynamicVisualsCard" class="card" style="padding:14px 16px;">
+          <div class="card-title" style="margin-bottom:10px;">
+            <span><span class="mos-pulse green"></span>Dynamic Site Telemetry</span>
+            <span id="admVizBadge" class="pill pill-blue">Live Distribution</span>
+          </div>
+          <div class="dyn-viz-grid">
+            <div class="dyn-donut-wrap">
+              <div style="position:relative;width:96px;height:96px;flex-shrink:0;">
+                <svg class="dyn-donut-svg" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="11"></circle>
+                  <circle id="vizRingSkilled" class="dyn-donut-seg" cx="50" cy="50" r="38" fill="none" stroke="#38bdf8" stroke-width="11" stroke-dasharray="0 239" stroke-linecap="butt"></circle>
+                  <circle id="vizRingHelper" class="dyn-donut-seg" cx="50" cy="50" r="38" fill="none" stroke="#34d399" stroke-width="11" stroke-dasharray="0 239" stroke-dashoffset="0" stroke-linecap="butt"></circle>
+                </svg>
+                <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
+                  <div id="vizDonutTotal" style="font-size:18px;font-weight:900;line-height:1;">0</div>
+                  <div style="font-size:9px;color:#93c5fd;text-transform:uppercase;letter-spacing:0.6px;margin-top:2px;">Active</div>
+                </div>
+              </div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:11px;font-weight:800;letter-spacing:0.7px;text-transform:uppercase;color:#93c5fd;margin-bottom:8px;">Manpower Split</div>
+                <div class="dyn-legend-row"><span><span class="dyn-legend-dot" style="background:#38bdf8;"></span>Skilled</span><strong id="vizLegSkilled">0 (0%)</strong></div>
+                <div class="dyn-legend-row"><span><span class="dyn-legend-dot" style="background:#34d399;"></span>Helpers</span><strong id="vizLegHelper">0 (0%)</strong></div>
+                <div class="dyn-legend-row" style="margin-bottom:0;"><span><span class="dyn-legend-dot" style="background:#94a3b8;"></span>Supervisors</span><strong id="vizLegSup">0</strong></div>
+              </div>
+            </div>
+            <div class="dyn-bars-wrap" id="vizDisciplineBars">
+              <div style="font-size:12px;color:var(--muted);">Loading discipline telemetry...</div>
+            </div>
+          </div>
+        </div>
+
         <div class="card">
           <div class="card-title">
             <span>Work-Category Breakdown</span>
@@ -1045,49 +1437,85 @@
           </div>
         </div>
 
-        <!-- EDITABLE & CUSTOMIZABLE INVOICE & CUSTOM BILLING REPORT BUILDER -->
+        <!-- EDITABLE & CUSTOMIZABLE CORPORATE INVOICE & REPORT BUILDER -->
         <div class="card">
           <div class="card-title">
-            <span>Custom Invoice &amp; Editable Billing Report Builder</span>
-            <span class="pill pill-blue">All Formats</span>
+            <span>Corporate Invoice &amp; Custom Billing Builder</span>
+            <span class="pill pill-blue">PDF · Excel · CSV · JPG</span>
           </div>
-          <p style="font-size:11.5px;color:var(--muted);margin:0 0 10px;line-height:1.45;">
-            Edit customer details, line items, quantities, rates, and section placement freely, then download with full Company Branding in PDF, Excel, CSV, or HD JPG.
+          <p style="font-size:11.5px;color:var(--muted);margin:0 0 12px;line-height:1.45;">
+            Customize every detail below — toggle CGST, SGST, or IGST on or off anytime — and export a branded Corporate Navy invoice in all formats.
           </p>
 
-          <div class="preset-row">
-            <button type="button" class="btn btn-outline btn-sm" onclick="populateInvoiceFromBilling('MEASURED')">📥 Load Measured Items</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="populateInvoiceFromBilling('MANPOWER')">👷 Load Manpower Days</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="addCustomInvoiceRow()">＋ Add Custom Row</button>
+          <div class="preset-row" style="margin-bottom:12px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="populateInvoiceFromBilling('MEASURED')">Load Measured Items</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="populateInvoiceFromBilling('MANPOWER')">Load Manpower Days</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="addCustomInvoiceRow()">+ Add Line Item</button>
           </div>
-
-          <div class="grid-2">
-            <div class="field"><label>Document Title</label><input id="invDocTitle" value="TAX INVOICE" oninput="renderInvoiceLivePreview()" /></div>
-            <div class="field"><label>Invoice / Report No.</label><input id="invNo" placeholder="INV-2026-001" oninput="renderInvoiceLivePreview()" /></div>
-          </div>
-          <div class="grid-2">
-            <div class="field"><label>Customer / Client Name</label><input id="invCustName" placeholder="Client Company Name" oninput="renderInvoiceLivePreview()" /></div>
-            <div class="field"><label>Customer GSTIN (Optional)</label><input id="invCustGstin" placeholder="Client GSTIN" oninput="renderInvoiceLivePreview()" /></div>
-          </div>
-          <div class="field"><label>Customer Address</label><textarea id="invCustAddr" rows="2" placeholder="Client billing address" oninput="renderInvoiceLivePreview()"></textarea></div>
 
           <div class="grid-3">
+            <div class="field"><label>Document Title</label><input id="invDocTitle" value="TAX INVOICE" oninput="renderInvoiceLivePreview()" /></div>
+            <div class="field"><label>Invoice / Bill No.</label><input id="invNo" placeholder="INV-2026-001" oninput="renderInvoiceLivePreview()" /></div>
             <div class="field"><label>Invoice Date</label><input type="date" id="invDate" onchange="renderInvoiceLivePreview()" /></div>
-            <div class="field"><label>GST %</label><input type="number" step="0.5" id="invGst" value="18" oninput="recalcInvoiceTotals()" /></div>
-            <div class="field">
-              <label>Customer Block Placement</label>
-              <select id="invCustPos" onchange="renderInvoiceLivePreview()">
-                <option value="LEFT">Left Side (Standard)</option>
-                <option value="RIGHT">Right Side</option>
-              </select>
+          </div>
+
+          <div class="grid-3">
+            <div class="field"><label>PO / Work Order Ref</label><input id="invPoRef" placeholder="Optional PO / WO No." oninput="renderInvoiceLivePreview()" /></div>
+            <div class="field"><label>Due Date / Payment Term</label><input id="invDueDate" placeholder="e.g. Net 15 Days" oninput="renderInvoiceLivePreview()" /></div>
+            <div class="field"><label>Project / Site Name</label><input id="invSiteName" placeholder="Project / Site" oninput="renderInvoiceLivePreview()" /></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field"><label>Customer / Client Name</label><input id="invCustName" placeholder="Client Company Name" oninput="renderInvoiceLivePreview()" /></div>
+            <div class="field"><label>Customer GSTIN</label><input id="invCustGstin" placeholder="Optional Client GSTIN" oninput="renderInvoiceLivePreview()" /></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field"><label>Customer Address</label><textarea id="invCustAddr" rows="2" placeholder="Client billing address" oninput="renderInvoiceLivePreview()"></textarea></div>
+            <div>
+              <div class="field"><label>Place of Supply / State</label><input id="invPlaceSupply" placeholder="e.g. Odisha (21)" oninput="renderInvoiceLivePreview()" /></div>
+              <div class="field" style="margin-bottom:0;">
+                <label>Customer Block Placement</label>
+                <select id="invCustPos" onchange="renderInvoiceLivePreview()">
+                  <option value="LEFT">Left Side (Corporate Standard)</option>
+                  <option value="RIGHT">Right Side</option>
+                </select>
+              </div>
             </div>
           </div>
 
-          <div class="check-grid" style="margin-bottom:10px;">
-            <label class="check-chip"><input type="checkbox" id="invOptLogo" checked onchange="renderInvoiceLivePreview()" /><span>Show Company Logo</span></label>
-            <label class="check-chip"><input type="checkbox" id="invOptHsn" checked onchange="renderInvoiceLivePreview()" /><span>Show HSN/SAC Col</span></label>
-            <label class="check-chip"><input type="checkbox" id="invOptBank" checked onchange="renderInvoiceLivePreview()" /><span>Show Bank Details</span></label>
-            <label class="check-chip"><input type="checkbox" id="invOptSig" checked onchange="renderInvoiceLivePreview()" /><span>Show Signatory Block</span></label>
+          <!-- REMOVABLE CGST / SGST / IGST CONTROLS -->
+          <div style="margin:12px 0 6px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+            <strong style="font-size:12px;color:#0a1d37;text-transform:uppercase;letter-spacing:0.5px;">Tax Breakdown (Removable)</strong>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" style="padding:4px 9px;font-size:11px;" onclick="applyInvoiceTaxPreset('CGST_SGST')">CGST + SGST (9%+9%)</button>
+              <button type="button" class="btn btn-outline btn-sm" style="padding:4px 9px;font-size:11px;" onclick="applyInvoiceTaxPreset('IGST')">IGST (18%)</button>
+              <button type="button" class="btn btn-outline btn-sm" style="padding:4px 9px;font-size:11px;color:#dc2626;" onclick="applyInvoiceTaxPreset('NONE')">Remove All GST</button>
+            </div>
+          </div>
+
+          <div class="inv-tax-box">
+            <div class="inv-tax-card">
+              <label><input type="checkbox" id="invUseCgst" checked onchange="recalcInvoiceTotals()" /> CGST (%)</label>
+              <input type="number" step="0.5" min="0" id="invCgstRate" value="9" oninput="recalcInvoiceTotals()" />
+            </div>
+            <div class="inv-tax-card">
+              <label><input type="checkbox" id="invUseSgst" checked onchange="recalcInvoiceTotals()" /> SGST (%)</label>
+              <input type="number" step="0.5" min="0" id="invSgstRate" value="9" oninput="recalcInvoiceTotals()" />
+            </div>
+            <div class="inv-tax-card">
+              <label><input type="checkbox" id="invUseIgst" onchange="recalcInvoiceTotals()" /> IGST (%)</label>
+              <input type="number" step="0.5" min="0" id="invIgstRate" value="18" oninput="recalcInvoiceTotals()" />
+            </div>
+          </div>
+
+          <div class="check-grid" style="margin-bottom:12px;">
+            <label class="check-chip"><input type="checkbox" id="invOptLogo" checked onchange="renderInvoiceLivePreview()" /><span>Company Logo</span></label>
+            <label class="check-chip"><input type="checkbox" id="invOptHsn" checked onchange="renderInvoiceLivePreview()" /><span>HSN/SAC Column</span></label>
+            <label class="check-chip"><input type="checkbox" id="invOptWords" checked onchange="renderInvoiceLivePreview()" /><span>Amount in Words</span></label>
+            <label class="check-chip"><input type="checkbox" id="invOptBank" checked onchange="renderInvoiceLivePreview()" /><span>Bank Details</span></label>
+            <label class="check-chip"><input type="checkbox" id="invOptSig" checked onchange="renderInvoiceLivePreview()" /><span>Signatory Block</span></label>
+            <label class="check-chip"><input type="checkbox" id="invOptRound" checked onchange="recalcInvoiceTotals()" /><span>Auto Round-Off</span></label>
           </div>
 
           <div class="table-wrap" style="margin-bottom:10px;">
@@ -1095,38 +1523,49 @@
               <thead>
                 <tr>
                   <th style="width:30px;">#</th>
-                  <th>Description / Work Item</th>
-                  <th style="width:72px;">HSN/SAC</th>
+                  <th>Description / Scope of Work</th>
+                  <th style="width:74px;">HSN/SAC</th>
                   <th style="width:68px;">Qty</th>
-                  <th style="width:58px;">Unit</th>
-                  <th style="width:80px;">Rate (₹)</th>
-                  <th style="width:84px;text-align:right;">Amount</th>
-                  <th style="width:36px;"></th>
+                  <th style="width:60px;">Unit</th>
+                  <th style="width:82px;">Rate (₹)</th>
+                  <th style="width:88px;text-align:right;">Amount</th>
+                  <th style="width:34px;"></th>
                 </tr>
               </thead>
               <tbody id="invItemsBody"></tbody>
             </table>
           </div>
 
-          <div class="calc-bar" style="grid-template-columns:repeat(3,1fr);">
+          <div class="calc-bar" style="grid-template-columns:repeat(4,1fr);margin-bottom:10px;">
             <div class="calc-item"><span>Taxable</span><strong id="invSubTotal">₹0.00</strong></div>
-            <div class="calc-item"><span>GST</span><strong id="invGstTotal">₹0.00</strong></div>
+            <div class="calc-item"><span id="invCgstLbl">CGST (9%)</span><strong id="invCgstTotal">₹0.00</strong></div>
+            <div class="calc-item"><span id="invSgstLbl">SGST (9%)</span><strong id="invSgstTotal">₹0.00</strong></div>
             <div class="calc-item"><span>Grand Total</span><strong id="invGrandTotal">₹0.00</strong></div>
           </div>
 
-          <div class="field"><label>Payment Terms / Custom Notes</label><textarea id="invNotes" rows="2" placeholder="e.g. Payment due within 15 days. Subject to local jurisdiction." oninput="renderInvoiceLivePreview()"></textarea></div>
+          <div class="field"><label>Payment Terms / Custom Notes</label><textarea id="invNotes" rows="2" placeholder="e.g. Payment due within 15 days via NEFT/RTGS. Subject to local jurisdiction." oninput="renderInvoiceLivePreview()"></textarea></div>
+
+          <!-- LIVE CORPORATE INVOICE PREVIEW -->
+          <div class="inv-live-shell">
+            <div class="inv-live-bar">
+              <span><span class="mos-pulse"></span>Live Corporate Invoice Preview</span>
+              <button type="button" class="btn btn-outline btn-sm" style="padding:3px 9px;font-size:11px;" onclick="toggleInvoicePreview()">Show / Hide</button>
+            </div>
+            <div id="invLivePreviewWrap" style="padding:12px;overflow-x:auto;background:#f8fafc;">
+              <div id="invLivePreviewCard" style="min-width:620px;background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;"></div>
+            </div>
+          </div>
 
           <div class="grid-2" style="margin-bottom:8px;">
-            <button class="btn btn-primary" onclick="exportCustomInvoicePDF()">📄 Download PDF (A4 Portrait)</button>
-            <button class="btn btn-accent" onclick="exportCustomInvoiceJPG()">🖼 Download HD JPG</button>
+            <button class="btn btn-primary" onclick="exportCustomInvoicePDF()">Download Corporate PDF (A4)</button>
+            <button class="btn btn-accent" onclick="exportCustomInvoiceJPG()">Download HD JPG</button>
           </div>
           <div class="grid-2">
-            <button class="btn btn-green" onclick="exportCustomInvoiceExcel()">📊 Download Excel (.xlsx)</button>
-            <button class="btn btn-outline" onclick="exportCustomInvoiceCSV()">📑 Download CSV</button>
+            <button class="btn btn-green" onclick="exportCustomInvoiceExcel()">Download Excel (.xlsx)</button>
+            <button class="btn btn-outline" onclick="exportCustomInvoiceCSV()">Download CSV</button>
           </div>
         </div>
       </section>
-
 
       <!-- ===== ADMIN PANEL: HR & ATTENDANCE ===== -->
       <section id="view-admin-hr" class="view hidden">
@@ -1578,7 +2017,7 @@ window.__dprBootOk = true;
 /* ============================================================================
  * CONFIGURATION: Paste your deployed Google Apps Script Web App URL below.
  * ============================================================================ */
-const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwvtp-IhpD9R6PHFFndWpHXOuiZE0IiwISrux4MCHNBcRQq9exqpQLN6HQuwQPPXIxXrA/exec';
+const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxq5qD28gR7wbggVEBoVOuRqx1YAGrHI1KkxCMV4ys6ojlvEVIxPrNyvznHeyV_mdLA/exec';
 
 const CACHE_PREFIX = 'mos_cache_v40_';
 
@@ -6590,18 +7029,707 @@ function exportHrCSV() {
   toast('HR Attendance CSV downloaded.');
 }
 
+
+// ============================================================================
+// MASTER OF SITE v4.2 — SYMBOL-FREE DYNAMIC MENU, CORPORATE NAVY TELEMETRY
+// & CORPORATE INVOICE ENGINE (REMOVABLE CGST / SGST / IGST)
+// ============================================================================
+
+// 1. Clean Symbol-Free Dynamic Navigation Drawer
+buildBottomNav = function() {
+  const list = document.getElementById('drawerNavList');
+  if (!list || !STATE.session) return;
+  const isAdmin = STATE.session.role === 'ADMIN';
+
+  const groups = isAdmin
+    ? [
+        {
+          title: 'Operations',
+          items: [
+            { id: 'view-admin-dash', label: 'Live Site Overview', sub: 'Real-time manpower & telemetry', tag: 'LIVE' },
+            { id: 'view-report', label: 'Daily Cert & DPR Reports', sub: 'Verified daily progress sheets', tag: 'DPR' }
+          ]
+        },
+        {
+          title: 'Commercial & HR',
+          items: [
+            { id: 'view-admin-billing', label: 'Billing & Corporate Invoices', sub: 'Tax invoices & 2-sheet exports', tag: 'BILL' },
+            { id: 'view-admin-hr', label: 'HR & Attendance Sheets', sub: 'Custom columns & payroll export', tag: 'HR' }
+          ]
+        },
+        {
+          title: 'Administration',
+          items: [
+            { id: 'view-admin-masters', label: 'Masters & Work Categories', sub: 'Workers, areas, rates & trades', tag: 'DATA' },
+            { id: 'view-admin-config', label: 'Controls & Branding', sub: 'Logo, GSTIN, bank & settings', tag: 'SYS' }
+          ]
+        }
+      ]
+    : [
+        {
+          title: 'Daily Field Workflow',
+          items: [
+            { id: 'view-checkin', label: 'Daily Worker Check-In', sub: 'Assign team & lock deployment', tag: 'STEP 1' },
+            { id: 'view-checkout', label: 'DPR Entry & Check-Out', sub: 'Log measurements & work output', tag: 'STEP 2' },
+            { id: 'view-report', label: 'Daily Cert & Reports', sub: 'View & share verified DPRs', tag: 'STEP 3' }
+          ]
+        }
+      ];
+
+  list.innerHTML = groups.map(g => `
+    <div class="drawer-section-lbl">${esc(g.title)}</div>
+    ${g.items.map(t => `
+      <button type="button" class="drawer-item ${STATE.activeView === t.id ? 'active' : ''}" data-view="${t.id}" onclick="toggleNavDrawer(false); switchView('${t.id}')">
+        <div>
+          <div class="drawer-item-title">${esc(t.label)}</div>
+          <div class="drawer-item-sub">${esc(t.sub)}</div>
+        </div>
+        <span class="drawer-item-tag">${esc(t.tag)}</span>
+      </button>
+    `).join('')}
+  `).join('');
+
+  const uInfo = document.getElementById('drawerUserInfo');
+  if (uInfo) {
+    const cats = isAdmin ? 'All Disciplines' : (STATE.session.workCategories || ['SCAFFOLDING']).join(', ');
+    uInfo.textContent = `${STATE.session.fullName} · ${STATE.session.role} (${cats})`;
+  }
+  applyCompanyBranding();
+};
+
+// 2. Dynamic Visual Telemetry Renderer (Animated SVG Donut + Discipline Progress Bars)
+function updateAdminDynamicVisuals() {
+  const dash = STATE.adminDashData;
+  if (!dash) return;
+  const stats = dash.stats || {};
+  const skilled = Number(stats.scaffolder || 0);
+  const helper = Number(stats.helper || 0);
+  const total = Number(stats.totalHeadcount || (skilled + helper));
+  const sups = Math.max(0, total - skilled - helper);
+
+  const C = 2 * Math.PI * 38; // ~238.76
+  const denom = Math.max(1, skilled + helper);
+  const skLen = (skilled / denom) * C;
+  const hpLen = (helper / denom) * C;
+
+  const rSk = document.getElementById('vizRingSkilled');
+  const rHp = document.getElementById('vizRingHelper');
+  if (rSk) {
+    rSk.setAttribute('stroke-dasharray', `${skLen.toFixed(1)} ${C.toFixed(1)}`);
+    rSk.setAttribute('stroke-dashoffset', '0');
+  }
+  if (rHp) {
+    rHp.setAttribute('stroke-dasharray', `${hpLen.toFixed(1)} ${C.toFixed(1)}`);
+    rHp.setAttribute('stroke-dashoffset', `${(-skLen).toFixed(1)}`);
+  }
+
+  const totEl = document.getElementById('vizDonutTotal');
+  if (totEl) totEl.textContent = total;
+  const skPct = Math.round((skilled / denom) * 100);
+  const hpPct = Math.round((helper / denom) * 100);
+  const lSk = document.getElementById('vizLegSkilled');
+  const lHp = document.getElementById('vizLegHelper');
+  const lSu = document.getElementById('vizLegSup');
+  if (lSk) lSk.textContent = `${skilled} (${total > 0 ? skPct : 0}%)`;
+  if (lHp) lHp.textContent = `${helper} (${total > 0 ? hpPct : 0}%)`;
+  if (lSu) lSu.textContent = `${sups}`;
+
+  const barsHost = document.getElementById('vizDisciplineBars');
+  if (!barsHost) return;
+  const cats = (STATE.adminMultiCatSummary && STATE.adminMultiCatSummary.length > 0)
+    ? STATE.adminMultiCatSummary
+    : (typeof getWorkCategoriesList === 'function' ? getWorkCategoriesList().map(c => ({ name: c.name, headcount: 0, jobs: 0, output: 0, unit: c.primaryUnit || '' })) : []);
+
+  const maxMetric = Math.max(1, ...cats.map(c => Number(c.headcount || 0) || Number(c.jobs || 0) || 0));
+  if (cats.length === 0) {
+    barsHost.innerHTML = '<div style="font-size:12px;color:var(--muted);">No discipline data recorded for this date.</div>';
+    return;
+  }
+  barsHost.innerHTML = cats.map(c => {
+    const val = Number(c.headcount || 0);
+    const pct = Math.min(100, Math.round((val / maxMetric) * 100));
+    const outTxt = Number(c.output || 0) > 0 ? `${Number(c.output).toFixed(1)} ${c.unit || ''}` : `${c.jobs || 0} jobs`;
+    return `
+      <div class="dyn-bar-item">
+        <div class="dyn-bar-head">
+          <span>${esc(c.name)}</span>
+          <span style="color:#1d4ed8;">${val} crew · ${esc(outTxt)}</span>
+        </div>
+        <div class="dyn-bar-track">
+          <div class="dyn-bar-fill" style="width:${val > 0 ? Math.max(8, pct) : 2}%;"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// Hook into renderAdminDashboardData
+if (typeof renderAdminDashboardData === 'function') {
+  const _origRenderDashV41 = renderAdminDashboardData;
+  renderAdminDashboardData = function(date, data, fromCache) {
+    _origRenderDashV41(date, data, fromCache);
+    setTimeout(updateAdminDynamicVisuals, 40);
+  };
+}
+
+// 3. Indian Rupees Number-to-Words Converter for Corporate Invoices
+function numberToIndianWords(num) {
+  const n = Math.round(Number(num) || 0);
+  if (n === 0) return 'Rupees Zero Only';
+  const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
+    'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+  const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+  function twoDigit(v) {
+    if (v < 20) return ones[v];
+    return tens[Math.floor(v / 10)] + (v % 10 ? ' ' + ones[v % 10] : '');
+  }
+  function threeDigit(v) {
+    const h = Math.floor(v / 100), r = v % 100;
+    return (h ? ones[h] + ' Hundred' + (r ? ' ' : '') : '') + (r ? twoDigit(r) : '');
+  }
+  const crore = Math.floor(n / 10000000);
+  const lakh = Math.floor((n % 10000000) / 100000);
+  const thousand = Math.floor((n % 100000) / 1000);
+  const rem = n % 1000;
+  const parts = [];
+  if (crore) parts.push(threeDigit(crore) + ' Crore');
+  if (lakh) parts.push(twoDigit(lakh) + ' Lakh');
+  if (thousand) parts.push(twoDigit(thousand) + ' Thousand');
+  if (rem) parts.push(threeDigit(rem));
+  return 'Rupees ' + parts.join(' ') + ' Only';
+}
+
+function applyInvoiceTaxPreset(mode) {
+  const uC = document.getElementById('invUseCgst');
+  const uS = document.getElementById('invUseSgst');
+  const uI = document.getElementById('invUseIgst');
+  const rC = document.getElementById('invCgstRate');
+  const rS = document.getElementById('invSgstRate');
+  const rI = document.getElementById('invIgstRate');
+  if (mode === 'CGST_SGST') {
+    if (uC) uC.checked = true;
+    if (uS) uS.checked = true;
+    if (uI) uI.checked = false;
+    if (rC) rC.value = 9;
+    if (rS) rS.value = 9;
+  } else if (mode === 'IGST') {
+    if (uC) uC.checked = false;
+    if (uS) uS.checked = false;
+    if (uI) uI.checked = true;
+    if (rI) rI.value = 18;
+  } else {
+    if (uC) uC.checked = false;
+    if (uS) uS.checked = false;
+    if (uI) uI.checked = false;
+  }
+  recalcInvoiceTotals();
+}
+
+function toggleInvoicePreview() {
+  const el = document.getElementById('invLivePreviewWrap');
+  if (el) el.classList.toggle('hidden');
+}
+
+// Enhanced Invoice Defaults
+const _origInitInvV41 = typeof initInvoiceBuilderDefaults === 'function' ? initInvoiceBuilderDefaults : null;
+initInvoiceBuilderDefaults = function() {
+  if (_origInitInvV41) _origInitInvV41();
+  const c = STATE.config || {};
+  const siteEl = document.getElementById('invSiteName');
+  if (siteEl && !siteEl.value) siteEl.value = c.siteName || '';
+  const dueEl = document.getElementById('invDueDate');
+  if (dueEl && !dueEl.value) dueEl.value = 'Net 15 Days';
+  renderInvoiceLivePreview();
+};
+
+// Enhanced Invoice State with Removable CGST / SGST / IGST + Round-Off + Words
+getInvoiceStateSummary = function() {
+  const c = STATE.config || {};
+  let subtotal = 0;
+  STATE.invoiceItems.forEach((it, idx) => {
+    const amt = Math.round((Number(it.qty) || 0) * (Number(it.rate) || 0) * 100) / 100;
+    subtotal += amt;
+    const cell = document.getElementById('invRowAmt_' + idx);
+    if (cell) cell.textContent = '₹' + amt.toFixed(2);
+  });
+  subtotal = Math.round(subtotal * 100) / 100;
+
+  const useCgst = !!document.getElementById('invUseCgst')?.checked;
+  const useSgst = !!document.getElementById('invUseSgst')?.checked;
+  const useIgst = !!document.getElementById('invUseIgst')?.checked;
+  const cgstRate = useCgst ? (parseFloat(document.getElementById('invCgstRate')?.value) || 0) : 0;
+  const sgstRate = useSgst ? (parseFloat(document.getElementById('invSgstRate')?.value) || 0) : 0;
+  const igstRate = useIgst ? (parseFloat(document.getElementById('invIgstRate')?.value) || 0) : 0;
+
+  const cgstAmt = useCgst ? Math.round(subtotal * (cgstRate / 100) * 100) / 100 : 0;
+  const sgstAmt = useSgst ? Math.round(subtotal * (sgstRate / 100) * 100) / 100 : 0;
+  const igstAmt = useIgst ? Math.round(subtotal * (igstRate / 100) * 100) / 100 : 0;
+  const rawTotal = Math.round((subtotal + cgstAmt + sgstAmt + igstAmt) * 100) / 100;
+
+  const optRound = !!document.getElementById('invOptRound')?.checked;
+  const grandTotal = optRound ? Math.round(rawTotal) : rawTotal;
+  const roundOff = Math.round((grandTotal - rawTotal) * 100) / 100;
+
+  return {
+    companyName: c.companyName || 'MASTER OF SITE',
+    companyAddress: c.companyAddress || c.siteName || '',
+    companyGstin: c.gstin || '',
+    bankDetails: c.bankDetails || '',
+    docTitle: (document.getElementById('invDocTitle')?.value || 'TAX INVOICE').trim(),
+    invNo: (document.getElementById('invNo')?.value || 'INV-2026-001').trim(),
+    invDate: document.getElementById('invDate')?.value || STATE.today || new Date().toISOString().slice(0, 10),
+    poRef: (document.getElementById('invPoRef')?.value || '').trim(),
+    dueDate: (document.getElementById('invDueDate')?.value || '').trim(),
+    siteName: (document.getElementById('invSiteName')?.value || c.siteName || '-').trim(),
+    custName: (document.getElementById('invCustName')?.value || c.clientName || '-').trim(),
+    custGstin: (document.getElementById('invCustGstin')?.value || '').trim(),
+    custAddr: (document.getElementById('invCustAddr')?.value || '').trim(),
+    placeSupply: (document.getElementById('invPlaceSupply')?.value || '').trim(),
+    custPos: document.getElementById('invCustPos')?.value || 'LEFT',
+    notes: (document.getElementById('invNotes')?.value || '').trim(),
+    optLogo: !!document.getElementById('invOptLogo')?.checked,
+    optHsn: !!document.getElementById('invOptHsn')?.checked,
+    optWords: !!document.getElementById('invOptWords')?.checked,
+    optBank: !!document.getElementById('invOptBank')?.checked,
+    optSig: !!document.getElementById('invOptSig')?.checked,
+    optRound,
+    useCgst, useSgst, useIgst,
+    cgstRate, sgstRate, igstRate,
+    subtotal, cgstAmt, sgstAmt, igstAmt, roundOff, grandTotal,
+    amountInWords: numberToIndianWords(grandTotal),
+    items: STATE.invoiceItems
+  };
+};
+
+function buildCorporateInvoiceHTML(s) {
+  const logoSrc = typeof getActiveLogoSrc === 'function' ? getActiveLogoSrc() : '';
+  const custBlock = `
+    <div style="flex:1;padding:12px 14px;background:#f8fbff;border:1px solid #dbe5f2;border-radius:8px;">
+      <div style="font-size:10px;font-weight:800;letter-spacing:0.9px;color:#1d4ed8;text-transform:uppercase;margin-bottom:4px;">Billed To / Customer</div>
+      <div style="font-size:14px;font-weight:900;color:#0a1d37;">${esc(s.custName)}</div>
+      ${s.custAddr ? `<div style="font-size:11.5px;color:#334155;white-space:pre-wrap;margin-top:2px;line-height:1.45;">${esc(s.custAddr)}</div>` : ''}
+      ${s.custGstin ? `<div style="font-size:11px;font-weight:800;color:#0a1d37;margin-top:4px;">GSTIN: ${esc(s.custGstin)}</div>` : ''}
+      ${s.placeSupply ? `<div style="font-size:11px;color:#475569;margin-top:2px;">Place of Supply: ${esc(s.placeSupply)}</div>` : ''}
+    </div>`;
+  const metaBlock = `
+    <div style="flex:0.85;padding:12px 14px;background:#ffffff;border:1px solid #dbe5f2;border-radius:8px;font-size:11.5px;line-height:1.7;color:#0a1d37;">
+      <div style="font-size:10px;font-weight:800;letter-spacing:0.9px;color:#1d4ed8;text-transform:uppercase;margin-bottom:4px;">Invoice &amp; Project Details</div>
+      <div style="display:flex;justify-content:space-between;"><span>Invoice No:</span><strong>${esc(s.invNo)}</strong></div>
+      <div style="display:flex;justify-content:space-between;"><span>Invoice Date:</span><strong>${esc(s.invDate)}</strong></div>
+      ${s.dueDate ? `<div style="display:flex;justify-content:space-between;"><span>Payment Term:</span><strong>${esc(s.dueDate)}</strong></div>` : ''}
+      ${s.poRef ? `<div style="display:flex;justify-content:space-between;"><span>PO / WO Ref:</span><strong>${esc(s.poRef)}</strong></div>` : ''}
+      <div style="display:flex;justify-content:space-between;"><span>Project / Site:</span><strong>${esc(s.siteName)}</strong></div>
+    </div>`;
+
+  return `
+    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;color:#0a1d37;background:#ffffff;">
+      <div style="height:5px;background:linear-gradient(90deg,#0a1d37 0%,#1d4ed8 60%,#38bdf8 100%);"></div>
+      <div style="background:linear-gradient(135deg,#07162b 0%,#0f2b4e 100%);color:#ffffff;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:14px;">
+        <div style="display:flex;align-items:center;gap:13px;">
+          ${(s.optLogo && logoSrc) ? `<img src="${logoSrc}" style="height:52px;max-width:108px;object-fit:contain;background:#ffffff;padding:4px 6px;border-radius:7px;" />` : ''}
+          <div>
+            <div style="font-size:18px;font-weight:900;letter-spacing:0.4px;">${esc(s.companyName.toUpperCase())}</div>
+            ${s.companyAddress ? `<div style="font-size:11px;color:#cbd5e1;margin-top:2px;max-width:320px;line-height:1.35;">${esc(s.companyAddress)}</div>` : ''}
+            ${s.companyGstin ? `<div style="font-size:11px;color:#7dd3fc;font-weight:700;margin-top:3px;">GSTIN: ${esc(s.companyGstin)}</div>` : ''}
+          </div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;">
+          <div style="display:inline-block;padding:4px 10px;border-radius:5px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.45);font-size:15px;font-weight:900;letter-spacing:0.8px;color:#ffffff;">${esc(s.docTitle.toUpperCase())}</div>
+          <div style="font-size:11.5px;color:#cbd5e1;margin-top:6px;">No: <strong style="color:#fff;">${esc(s.invNo)}</strong></div>
+          <div style="font-size:11px;color:#93c5fd;">Date: ${esc(s.invDate)}</div>
+        </div>
+      </div>
+
+      <div style="padding:16px 20px;">
+        <div style="display:flex;gap:14px;margin-bottom:16px;">
+          ${s.custPos === 'RIGHT' ? (metaBlock + custBlock) : (custBlock + metaBlock)}
+        </div>
+
+        <table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:16px;">
+          <thead>
+            <tr style="background:#0a1d37;color:#ffffff;">
+              <th style="padding:8px 7px;border:1px solid #0a1d37;text-align:center;width:36px;">SL</th>
+              <th style="padding:8px 9px;border:1px solid #0a1d37;text-align:left;">Description of Work / Service</th>
+              ${s.optHsn ? '<th style="padding:8px 7px;border:1px solid #0a1d37;text-align:center;width:74px;">HSN/SAC</th>' : ''}
+              <th style="padding:8px 7px;border:1px solid #0a1d37;text-align:right;width:68px;">Qty</th>
+              <th style="padding:8px 7px;border:1px solid #0a1d37;text-align:center;width:62px;">Unit</th>
+              <th style="padding:8px 7px;border:1px solid #0a1d37;text-align:right;width:82px;">Rate (₹)</th>
+              <th style="padding:8px 9px;border:1px solid #0a1d37;text-align:right;width:96px;">Amount (₹)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${s.items.length === 0 ? `<tr><td colspan="${s.optHsn ? 7 : 6}" style="padding:14px;text-align:center;color:#64748b;border:1px solid #dbe5f2;">Add line items above to populate invoice.</td></tr>` : s.items.map((it, i) => {
+              const amt = Math.round((Number(it.qty) || 0) * (Number(it.rate) || 0) * 100) / 100;
+              const bg = i % 2 === 1 ? '#f8fbff' : '#ffffff';
+              return `<tr style="background:${bg};">
+                <td style="padding:7px;border:1px solid #dbe5f2;text-align:center;color:#475569;">${i + 1}</td>
+                <td style="padding:7px 9px;border:1px solid #dbe5f2;font-weight:700;color:#0a1d37;">${esc(it.desc || '-')}</td>
+                ${s.optHsn ? `<td style="padding:7px;border:1px solid #dbe5f2;text-align:center;color:#475569;">${esc(it.hsn || '-')}</td>` : ''}
+                <td style="padding:7px;border:1px solid #dbe5f2;text-align:right;">${Number(it.qty).toFixed(2)}</td>
+                <td style="padding:7px;border:1px solid #dbe5f2;text-align:center;">${esc(it.unit || '-')}</td>
+                <td style="padding:7px;border:1px solid #dbe5f2;text-align:right;">${Number(it.rate).toFixed(2)}</td>
+                <td style="padding:7px 9px;border:1px solid #dbe5f2;text-align:right;font-weight:800;color:#0a1d37;">${amt.toFixed(2)}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px;">
+          <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
+            ${s.optWords ? `<div style="padding:9px 11px;background:#f8fbff;border-left:3px solid #1d4ed8;border-radius:4px;font-size:11px;"><div style="font-size:9.5px;font-weight:800;color:#1d4ed8;text-transform:uppercase;letter-spacing:0.6px;">Amount in Words</div><div style="font-weight:800;color:#0a1d37;margin-top:2px;">${esc(s.amountInWords)}</div></div>` : ''}
+            ${(s.optBank && s.bankDetails) ? `<div style="padding:9px 11px;background:#f8fafc;border:1px solid #dbe5f2;border-radius:6px;font-size:11px;line-height:1.45;"><strong style="color:#0a1d37;">Bank Details:</strong> ${esc(s.bankDetails)}</div>` : ''}
+            ${s.notes ? `<div style="font-size:10.5px;color:#475569;line-height:1.45;"><strong>Terms &amp; Notes:</strong> ${esc(s.notes)}</div>` : ''}
+          </div>
+          <div style="width:270px;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;font-size:12px;">
+            <div style="padding:7px 11px;display:flex;justify-content:space-between;border-bottom:1px solid #e2e8f0;"><span>Taxable Subtotal</span><strong>₹${s.subtotal.toFixed(2)}</strong></div>
+            ${s.useCgst ? `<div style="padding:6px 11px;display:flex;justify-content:space-between;border-bottom:1px solid #e2e8f0;color:#1e3a5f;"><span>CGST @ ${s.cgstRate}%</span><strong>₹${s.cgstAmt.toFixed(2)}</strong></div>` : ''}
+            ${s.useSgst ? `<div style="padding:6px 11px;display:flex;justify-content:space-between;border-bottom:1px solid #e2e8f0;color:#1e3a5f;"><span>SGST @ ${s.sgstRate}%</span><strong>₹${s.sgstAmt.toFixed(2)}</strong></div>` : ''}
+            ${s.useIgst ? `<div style="padding:6px 11px;display:flex;justify-content:space-between;border-bottom:1px solid #e2e8f0;color:#1e3a5f;"><span>IGST @ ${s.igstRate}%</span><strong>₹${s.igstAmt.toFixed(2)}</strong></div>` : ''}
+            ${(s.optRound && s.roundOff !== 0) ? `<div style="padding:5px 11px;display:flex;justify-content:space-between;border-bottom:1px solid #e2e8f0;font-size:11px;color:#64748b;"><span>Round Off</span><span>${s.roundOff > 0 ? '+' : ''}₹${s.roundOff.toFixed(2)}</span></div>` : ''}
+            <div style="padding:9px 11px;display:flex;justify-content:space-between;background:#0a1d37;color:#ffffff;font-size:13.5px;font-weight:900;"><span>GRAND TOTAL</span><span>₹${s.grandTotal.toFixed(2)}</span></div>
+          </div>
+        </div>
+
+        ${s.optSig ? `<div style="display:flex;justify-content:flex-end;margin-top:26px;"><div style="width:220px;text-align:center;"><div style="font-size:10px;color:#64748b;margin-bottom:26px;">For ${esc(s.companyName)}</div><div style="border-top:1.5px solid #0a1d37;padding-top:5px;font-size:11.5px;font-weight:800;color:#0a1d37;">Authorized Signatory</div></div></div>` : ''}
+      </div>
+      <div style="height:4px;background:#0a1d37;"></div>
+    </div>
+  `;
+}
+
+recalcInvoiceTotals = function() {
+  const s = getInvoiceStateSummary();
+  const elS = document.getElementById('invSubTotal');
+  const elC = document.getElementById('invCgstTotal');
+  const elSg = document.getElementById('invSgstTotal');
+  const elCLbl = document.getElementById('invCgstLbl');
+  const elSLbl = document.getElementById('invSgstLbl');
+  const elT = document.getElementById('invGrandTotal');
+
+  if (elS) elS.textContent = '₹' + s.subtotal.toFixed(2);
+  if (elCLbl) elCLbl.textContent = s.useCgst ? `CGST (${s.cgstRate}%)` : (s.useIgst ? `IGST (${s.igstRate}%)` : 'CGST (Off)');
+  if (elC) elC.textContent = '₹' + (s.useCgst ? s.cgstAmt : (s.useIgst ? s.igstAmt : 0)).toFixed(2);
+  if (elSLbl) elSLbl.textContent = s.useSgst ? `SGST (${s.sgstRate}%)` : 'SGST (Off)';
+  if (elSg) elSg.textContent = '₹' + (s.useSgst ? s.sgstAmt : 0).toFixed(2);
+  if (elT) elT.textContent = '₹' + s.grandTotal.toFixed(2);
+
+  const liveCard = document.getElementById('invLivePreviewCard');
+  if (liveCard) liveCard.innerHTML = buildCorporateInvoiceHTML(s);
+};
+
+renderInvoiceLivePreview = function() {
+  recalcInvoiceTotals();
+};
+
+// Corporate A4 Portrait PDF Export (with removable CGST / SGST / IGST)
+exportCustomInvoicePDF = function() {
+  if (!window.jspdf) return toast('PDF library loading...', true);
+  const s = getInvoiceStateSummary();
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+  // Top Royal Accent Strip + Corporate Navy Banner
+  doc.setFillColor(29, 78, 216);
+  doc.rect(0, 0, 210, 2.8, 'F');
+  doc.setFillColor(10, 29, 55);
+  doc.rect(0, 2.8, 210, 34, 'F');
+  doc.setFillColor(56, 189, 248);
+  doc.rect(0, 36.8, 210, 0.8, 'F');
+
+  const logoOff = s.optLogo ? drawBrandLogoPdf(doc, 12, 8.5, 20, 20) : 0;
+  const tx = 14 + logoOff;
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(15);
+  doc.setFont('helvetica', 'bold');
+  doc.text(s.companyName.toUpperCase(), tx, 15.5);
+  doc.setFontSize(8.3);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(203, 213, 225);
+  if (s.companyAddress) doc.text(doc.splitTextToSize(s.companyAddress, 94), tx, 21);
+  if (s.companyGstin) {
+    doc.setTextColor(125, 211, 252);
+    doc.setFont('helvetica', 'bold');
+    doc.text('GSTIN: ' + s.companyGstin, tx, 31.5);
+  }
+
+  // Right Document Title Pill
+  doc.setFillColor(22, 54, 97);
+  doc.setDrawColor(56, 189, 248);
+  doc.roundedRect(142, 8.5, 55, 10.5, 1.5, 1.5, 'FD');
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(11.5);
+  doc.setFont('helvetica', 'bold');
+  doc.text(s.docTitle.toUpperCase(), 169.5, 15.2, { align: 'center' });
+  doc.setFontSize(8.5);
+  doc.setFont('helvetica', 'normal');
+  doc.text('No: ' + s.invNo, 197, 25, { align: 'right' });
+  doc.text('Date: ' + s.invDate, 197, 30.5, { align: 'right' });
+
+  // Customer & Reference Cards (LEFT / RIGHT Placement)
+  const custX = s.custPos === 'RIGHT' ? 110 : 14;
+  const metaX = s.custPos === 'RIGHT' ? 14 : 114;
+  const custW = 86;
+  const metaW = 82;
+
+  doc.setFillColor(248, 251, 255);
+  doc.setDrawColor(203, 213, 225);
+  doc.roundedRect(custX, 42, custW, 29, 2, 2, 'FD');
+  doc.setFillColor(255, 255, 255);
+  doc.roundedRect(metaX, 42, metaW, 29, 2, 2, 'FD');
+
+  doc.setTextColor(29, 78, 216);
+  doc.setFontSize(7.8); doc.setFont('helvetica', 'bold');
+  doc.text('BILLED TO / CUSTOMER', custX + 3.5, 47);
+  doc.setTextColor(10, 29, 55);
+  doc.setFontSize(10);
+  doc.text(s.custName, custX + 3.5, 52.5);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8.3);
+  let cy = 57;
+  if (s.custAddr) {
+    const addrLines = doc.splitTextToSize(s.custAddr, custW - 7).slice(0, 2);
+    doc.text(addrLines, custX + 3.5, cy);
+    cy += addrLines.length * 4;
+  }
+  if (s.custGstin) {
+    doc.setFont('helvetica', 'bold');
+    doc.text('GSTIN: ' + s.custGstin, custX + 3.5, Math.min(68.5, cy + 1));
+    doc.setFont('helvetica', 'normal');
+  }
+  if (s.placeSupply) {
+    doc.text('Place of Supply: ' + s.placeSupply, custX + 3.5, 69.5);
+  }
+
+  doc.setTextColor(29, 78, 216);
+  doc.setFontSize(7.8); doc.setFont('helvetica', 'bold');
+  doc.text('INVOICE & PROJECT DETAILS', metaX + 3.5, 47);
+  doc.setTextColor(10, 29, 55);
+  doc.setFontSize(8.3); doc.setFont('helvetica', 'normal');
+  let my = 52.5;
+  const metaRows = [
+    ['Invoice No:', s.invNo],
+    ['Date:', s.invDate],
+    s.dueDate ? ['Payment Term:', s.dueDate] : null,
+    s.poRef ? ['PO / WO Ref:', s.poRef] : null,
+    ['Site:', s.siteName]
+  ].filter(Boolean);
+  metaRows.slice(0, 5).forEach(([k, v]) => {
+    doc.setFont('helvetica', 'normal'); doc.text(k, metaX + 3.5, my);
+    doc.setFont('helvetica', 'bold'); doc.text(String(v).slice(0, 28), metaX + metaW - 3.5, my, { align: 'right' });
+    my += 4.2;
+  });
+
+  // Itemized Table
+  const head = s.optHsn
+    ? [['SL', 'Description of Work / Service', 'HSN/SAC', 'Qty', 'Unit', 'Rate (INR)', 'Amount (INR)']]
+    : [['SL', 'Description of Work / Service', 'Qty', 'Unit', 'Rate (INR)', 'Amount (INR)']];
+
+  const body = s.items.map((it, i) => {
+    const amt = Math.round((Number(it.qty) || 0) * (Number(it.rate) || 0) * 100) / 100;
+    return s.optHsn
+      ? [i + 1, it.desc || '-', it.hsn || '-', Number(it.qty).toFixed(2), it.unit || '-', Number(it.rate).toFixed(2), amt.toFixed(2)]
+      : [i + 1, it.desc || '-', Number(it.qty).toFixed(2), it.unit || '-', Number(it.rate).toFixed(2), amt.toFixed(2)];
+  });
+
+  doc.autoTable({
+    startY: 76,
+    margin: { left: 14, right: 14 },
+    head, body, theme: 'grid',
+    headStyles: { fillColor: [10, 29, 55], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 8.6 },
+    alternateRowStyles: { fillColor: [248, 251, 255] },
+    styles: { fontSize: 8.6, cellPadding: 2.8, textColor: [10, 29, 55], lineColor: [203, 213, 225], lineWidth: 0.2 }
+  });
+
+  let y = doc.lastAutoTable.finalY + 7;
+  if (y > 225) { doc.addPage(); y = 20; }
+
+  // Left Column: Amount in Words + Bank + Notes
+  let ly = y;
+  if (s.optWords) {
+    doc.setFillColor(248, 251, 255);
+    doc.setDrawColor(29, 78, 216);
+    doc.rect(14, ly, 108, 12, 'F');
+    doc.rect(14, ly, 1.3, 12, 'F');
+    doc.setFontSize(7.5); doc.setFont('helvetica', 'bold'); doc.setTextColor(29, 78, 216);
+    doc.text('AMOUNT IN WORDS', 17.5, ly + 4);
+    doc.setFontSize(8.5); doc.setTextColor(10, 29, 55);
+    doc.text(doc.splitTextToSize(s.amountInWords, 102), 17.5, ly + 8.5);
+    ly += 15;
+  }
+  if (s.optBank && s.bankDetails) {
+    doc.setFontSize(8.3); doc.setFont('helvetica', 'bold'); doc.setTextColor(10, 29, 55);
+    doc.text('Bank Payment Details:', 14, ly + 2);
+    doc.setFont('helvetica', 'normal');
+    const bLines = doc.splitTextToSize(s.bankDetails, 108);
+    doc.text(bLines, 14, ly + 6.5);
+    ly += 6 + bLines.length * 4;
+  }
+  if (s.notes) {
+    doc.setFontSize(8); doc.setFont('helvetica', 'bold'); doc.setTextColor(71, 85, 105);
+    doc.text('Terms & Notes:', 14, ly + 3);
+    doc.setFont('helvetica', 'normal');
+    doc.text(doc.splitTextToSize(s.notes, 108), 14, ly + 7.2);
+  }
+
+  // Right Column: Structured Tax Summary Card (Only Enabled Taxes)
+  const sumX = 128, sumW = 68;
+  let ry = y;
+  const taxRows = [['Taxable Subtotal', 'INR ' + s.subtotal.toFixed(2)]];
+  if (s.useCgst) taxRows.push([`CGST @ ${s.cgstRate}%`, 'INR ' + s.cgstAmt.toFixed(2)]);
+  if (s.useSgst) taxRows.push([`SGST @ ${s.sgstRate}%`, 'INR ' + s.sgstAmt.toFixed(2)]);
+  if (s.useIgst) taxRows.push([`IGST @ ${s.igstRate}%`, 'INR ' + s.igstAmt.toFixed(2)]);
+  if (s.optRound && s.roundOff !== 0) taxRows.push(['Round Off', (s.roundOff > 0 ? '+' : '') + 'INR ' + s.roundOff.toFixed(2)]);
+
+  doc.setDrawColor(203, 213, 225);
+  doc.setFillColor(255, 255, 255);
+  doc.rect(sumX, ry, sumW, taxRows.length * 6.2 + 9.5, 'FD');
+
+  doc.setFontSize(8.6); doc.setTextColor(10, 29, 55);
+  taxRows.forEach(([lbl, val], idx) => {
+    const rowY = ry + 4.5 + idx * 6.2;
+    doc.setFont('helvetica', 'normal'); doc.text(lbl, sumX + 3, rowY);
+    doc.setFont('helvetica', 'bold'); doc.text(val, sumX + sumW - 3, rowY, { align: 'right' });
+    doc.setDrawColor(226, 232, 240);
+    doc.line(sumX, rowY + 1.8, sumX + sumW, rowY + 1.8);
+  });
+
+  const gtY = ry + taxRows.length * 6.2;
+  doc.setFillColor(10, 29, 55);
+  doc.rect(sumX, gtY, sumW, 9.5, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(9.8); doc.setFont('helvetica', 'bold');
+  doc.text('GRAND TOTAL', sumX + 3, gtY + 6.3);
+  doc.text('INR ' + s.grandTotal.toFixed(2), sumX + sumW - 3, gtY + 6.3, { align: 'right' });
+
+  if (s.optSig) {
+    doc.setTextColor(100, 116, 139);
+    doc.setFontSize(8); doc.setFont('helvetica', 'normal');
+    doc.text('For ' + s.companyName, 165, 254, { align: 'center' });
+    doc.setDrawColor(10, 29, 55);
+    doc.setLineWidth(0.45);
+    doc.line(136, 268, 196, 268);
+    doc.setTextColor(10, 29, 55);
+    doc.setFontSize(9); doc.setFont('helvetica', 'bold');
+    doc.text('Authorized Signatory', 166, 273, { align: 'center' });
+  }
+
+  // Bottom Corporate Navy Bar
+  doc.setFillColor(10, 29, 55);
+  doc.rect(0, 293, 210, 4, 'F');
+
+  doc.save(`${s.docTitle.replace(/[^A-Za-z0-9]+/g, '_')}_${s.invNo}.pdf`);
+  toast('Corporate Navy PDF invoice downloaded.');
+};
+
+// Corporate HD JPG Export
+exportCustomInvoiceJPG = async function() {
+  if (typeof html2canvas === 'undefined') return toast('Image library loading...', true);
+  const s = getInvoiceStateSummary();
+  const host = document.getElementById('invoicePrintArea');
+  host.innerHTML = buildCorporateInvoiceHTML(s);
+  showLoader('Generating Corporate HD JPG...');
+  try {
+    const cv = await html2canvas(host, { scale: 2.5, backgroundColor: '#ffffff', useCORS: true });
+    const a = document.createElement('a');
+    a.download = `${s.docTitle.replace(/[^A-Za-z0-9]+/g, '_')}_${s.invNo}.jpg`;
+    a.href = cv.toDataURL('image/jpeg', 0.95);
+    a.click();
+    toast('Corporate HD JPG invoice downloaded.');
+  } catch (e) { toast('JPG generation failed.', true); }
+  finally { hideLoader(); }
+};
+
+// Corporate Excel Export (with removable CGST / SGST / IGST)
+exportCustomInvoiceExcel = function() {
+  if (typeof XLSX === 'undefined') return toast('Excel library loading...', true);
+  const s = getInvoiceStateSummary();
+  const wb = XLSX.utils.book_new();
+  const rows = [
+    [s.companyName.toUpperCase() + ' — ' + s.docTitle.toUpperCase()],
+    ['Address: ' + s.companyAddress + (s.companyGstin ? ' | GSTIN: ' + s.companyGstin : '')],
+    ['Invoice No: ' + s.invNo, 'Date: ' + s.invDate, 'PO/WO Ref: ' + (s.poRef || '-'), 'Site: ' + s.siteName],
+    ['Customer: ' + s.custName, 'Client GSTIN: ' + (s.custGstin || '-'), 'Place of Supply: ' + (s.placeSupply || '-')],
+    ['Customer Address: ' + s.custAddr],
+    [],
+    s.optHsn ? ['SL', 'Description', 'HSN/SAC', 'Qty', 'Unit', 'Rate (INR)', 'Amount (INR)'] : ['SL', 'Description', 'Qty', 'Unit', 'Rate (INR)', 'Amount (INR)']
+  ];
+  s.items.forEach((it, i) => {
+    const amt = Math.round((Number(it.qty) || 0) * (Number(it.rate) || 0) * 100) / 100;
+    rows.push(s.optHsn ? [i + 1, it.desc, it.hsn, it.qty, it.unit, it.rate, amt] : [i + 1, it.desc, it.qty, it.unit, it.rate, amt]);
+  });
+  rows.push([]);
+  const pad = s.optHsn ? ['', '', '', '', ''] : ['', '', '', ''];
+  rows.push([...pad, 'Taxable Subtotal', s.subtotal]);
+  if (s.useCgst) rows.push([...pad, `CGST (${s.cgstRate}%)`, s.cgstAmt]);
+  if (s.useSgst) rows.push([...pad, `SGST (${s.sgstRate}%)`, s.sgstAmt]);
+  if (s.useIgst) rows.push([...pad, `IGST (${s.igstRate}%)`, s.igstAmt]);
+  if (s.optRound && s.roundOff !== 0) rows.push([...pad, 'Round Off', s.roundOff]);
+  rows.push([...pad, 'GRAND TOTAL', s.grandTotal]);
+  if (s.optWords) rows.push(['Amount in Words:', s.amountInWords]);
+  if (s.optBank && s.bankDetails) rows.push(['Bank Details:', s.bankDetails]);
+  if (s.notes) rows.push(['Terms & Notes:', s.notes]);
+
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  XLSX.utils.book_append_sheet(wb, ws, 'Corporate_Invoice');
+  XLSX.writeFile(wb, `${s.docTitle.replace(/[^A-Za-z0-9]+/g, '_')}_${s.invNo}.xlsx`);
+  toast('Corporate Excel invoice downloaded.');
+};
+
+// Corporate CSV Export (with removable CGST / SGST / IGST)
+exportCustomInvoiceCSV = function() {
+  const s = getInvoiceStateSummary();
+  const hdr = s.optHsn ? ['SL', 'Description', 'HSN/SAC', 'Qty', 'Unit', 'Rate', 'Amount'] : ['SL', 'Description', 'Qty', 'Unit', 'Rate', 'Amount'];
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const lines = [
+    [s.companyName, s.docTitle, s.invNo, s.invDate, s.poRef, s.siteName].map(q).join(','),
+    ['Customer', s.custName, s.custAddr, s.custGstin, s.placeSupply].map(q).join(','),
+    hdr.map(q).join(',')
+  ];
+  s.items.forEach((it, i) => {
+    const amt = Math.round((Number(it.qty) || 0) * (Number(it.rate) || 0) * 100) / 100;
+    const arr = s.optHsn ? [i + 1, it.desc, it.hsn, it.qty, it.unit, it.rate, amt] : [i + 1, it.desc, it.qty, it.unit, it.rate, amt];
+    lines.push(arr.map(q).join(','));
+  });
+  const pad = s.optHsn ? '"","","","","",' : '"","","","",';
+  lines.push(`${pad}"Taxable Subtotal","${s.subtotal.toFixed(2)}"`);
+  if (s.useCgst) lines.push(`${pad}"CGST (${s.cgstRate}%)","${s.cgstAmt.toFixed(2)}"`);
+  if (s.useSgst) lines.push(`${pad}"SGST (${s.sgstRate}%)","${s.sgstAmt.toFixed(2)}"`);
+  if (s.useIgst) lines.push(`${pad}"IGST (${s.igstRate}%)","${s.igstAmt.toFixed(2)}"`);
+  if (s.optRound && s.roundOff !== 0) lines.push(`${pad}"Round Off","${s.roundOff.toFixed(2)}"`);
+  lines.push(`${pad}"GRAND TOTAL","${s.grandTotal.toFixed(2)}"`);
+  if (s.optWords) lines.push(`"Amount in Words",${q(s.amountInWords)}`);
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${s.docTitle.replace(/[^A-Za-z0-9]+/g, '_')}_${s.invNo}.csv`;
+  a.click();
+  toast('Corporate CSV invoice downloaded.');
+};
+
+// Trigger initial live preview render when opening Billing panel
+const _origSwitchViewV41 = switchView;
+switchView = function(viewId, forceRefresh, skipFetch) {
+  _origSwitchViewV41(viewId, forceRefresh, skipFetch);
+  if (viewId === 'view-admin-billing') {
+    setTimeout(() => { initInvoiceBuilderDefaults(); recalcInvoiceTotals(); }, 60);
+  }
+  if (viewId === 'view-admin-dash') {
+    setTimeout(updateAdminDynamicVisuals, 100);
+  }
+};
+
 // PWA SERVICE WORKER REGISTRATION & OLD CACHE CLEANUP (v4.1 MASTER OF SITE)
 // ============================================================================
 if ('caches' in window) {
   caches.keys().then(keys => {
     keys.forEach(k => {
-      if (k !== 'mos-v4.1') caches.delete(k).catch(() => {});
+      if (k !== 'mos-v4.2') caches.delete(k).catch(() => {});
     });
   }).catch(() => {});
 }
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=mos41').then(reg => {
+    navigator.serviceWorker.register('./sw.js?v=mos42').then(reg => {
       if (reg && reg.update) reg.update().catch(() => {});
     }).catch(() => {});
   });
