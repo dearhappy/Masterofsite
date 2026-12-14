@@ -834,6 +834,127 @@
       color: #0a1d37;
     }
 
+
+    /* === MASTER OF SITE v4.3 — CARD DOWNLOAD ARROWS, TBT UPLOAD & TABLE POLISH === */
+    .card-hdr-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .card-dl-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1.2px solid rgba(10, 29, 55, 0.22);
+      background: #f8fbff;
+      color: #0a1d37;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: all 0.18s ease;
+    }
+    .card-dl-btn:hover {
+      background: #0a1d37;
+      color: #ffffff;
+      border-color: #0a1d37;
+      transform: translateY(-1px);
+    }
+    .card-dl-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .btn-svg-ico {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      vertical-align: -2px;
+      margin-right: 5px;
+    }
+    .kpi-shell-card {
+      padding: 12px 14px 14px;
+      margin-bottom: 12px;
+    }
+    .table-wrap table {
+      font-size: 12px;
+    }
+    .table-wrap th, .table-wrap td {
+      padding: 8px 7px;
+      white-space: nowrap;
+    }
+    .table-wrap tfoot tr td {
+      background: #0a1d37 !important;
+      color: #ffffff !important;
+      font-weight: 800;
+      border-top: 2px solid #1d4ed8;
+    }
+    .sup-contact-item {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      margin-bottom: 4px;
+    }
+    .sup-contact-item:last-child { margin-bottom: 0; }
+    .sup-phone-link {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #1d4ed8;
+      text-decoration: none;
+    }
+    .sup-phone-link:hover { text-decoration: underline; }
+
+    /* TBT Photo Upload Strip inside Area-Wise Deployment */
+    .tbt-box {
+      margin-top: 12px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: #f8fbff;
+      border: 1px dashed rgba(29, 78, 216, 0.35);
+    }
+    .tbt-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tbt-preview-wrap {
+      margin-top: 10px;
+      border: 1px solid rgba(10, 29, 55, 0.14);
+      border-radius: 9px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .tbt-preview-wrap img {
+      display: block;
+      width: 100%;
+      max-height: 280px;
+      object-fit: cover;
+      background: #0a1d37;
+    }
+    .tbt-preview-cap {
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #0a1d37;
+      background: #f1f6fd;
+    }
+
   </style>
 </head>
 <body>
@@ -1303,24 +1424,45 @@
           </div>
 
           <div class="grid-3">
-            <button class="btn btn-accent" style="padding:10px 8px;font-size:12.5px;" onclick="downloadOverviewHDImage()">🖼 Overview HD</button>
-            <button class="btn btn-primary" style="padding:10px 8px;font-size:12.5px;" onclick="downloadOverviewPDF()">📄 Overview PDF</button>
-            <button class="btn btn-outline" style="padding:10px 8px;font-size:12.5px;" onclick="openDailyCertFromAdmin()">📋 Daily Cert</button>
+            <button class="btn btn-accent" style="padding:10px 8px;font-size:12px;" onclick="downloadOverviewHDImage()">
+              <svg class="btn-svg-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>Overview HD
+            </button>
+            <button class="btn btn-primary" style="padding:10px 8px;font-size:12px;" onclick="downloadOverviewPDF()">
+              <svg class="btn-svg-ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Overview PDF
+            </button>
+            <button class="btn btn-outline" style="padding:10px 8px;font-size:12px;" onclick="openDailyCertFromAdmin()">
+              <svg class="btn-svg-ico" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Daily Cert
+            </button>
           </div>
         </div>
 
         <div id="admCatFilterBar" class="cat-bar"></div>
-        <div class="kpi-grid">
-          <div class="kpi"><div id="kpiHead" class="kpi-val">0</div><div class="kpi-lbl">Total Headcount</div></div>
-          <div class="kpi green"><div id="kpiVol" class="kpi-val">0</div><div id="kpiVolLbl" class="kpi-lbl">Total Output</div></div>
-          <div class="kpi amber"><div id="kpiScaff" class="kpi-val">0 / 0</div><div class="kpi-lbl">Skilled / Helpers</div></div>
-          <div class="kpi blue"><div id="kpiJobs" class="kpi-val">0</div><div class="kpi-lbl">DPR Jobs Logged</div></div>
+
+        <!-- KPI SUMMARY CARD WITH BRANDED DOWNLOAD ARROW -->
+        <div id="card-adm-kpis" class="card kpi-shell-card">
+          <div class="card-title" style="margin-bottom:10px;">
+            <span>Site Executive KPIs</span>
+            <div class="card-hdr-right">
+              <span id="admKpiDatePill" class="pill pill-blue">Live</span>
+              <button type="button" class="card-dl-btn no-export" title="Download Branded KPI Card" onclick="downloadBrandedCard('kpis')"><svg viewBox="0 0 24 24"><path d="M12 3v13"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></button>
+            </div>
+          </div>
+          <div class="kpi-grid" style="margin-bottom:0;">
+            <div class="kpi"><div id="kpiHead" class="kpi-val">0</div><div class="kpi-lbl">Total Headcount</div></div>
+            <div class="kpi green"><div id="kpiVol" class="kpi-val">0</div><div id="kpiVolLbl" class="kpi-lbl">Total Output</div></div>
+            <div class="kpi amber"><div id="kpiScaff" class="kpi-val">0 / 0</div><div class="kpi-lbl">Skilled / Helpers</div></div>
+            <div class="kpi blue"><div id="kpiJobs" class="kpi-val">0</div><div class="kpi-lbl">DPR Jobs Logged</div></div>
+          </div>
         </div>
 
+        <!-- DYNAMIC SITE TELEMETRY CARD WITH BRANDED DOWNLOAD ARROW -->
         <div id="admDynamicVisualsCard" class="card" style="padding:14px 16px;">
           <div class="card-title" style="margin-bottom:10px;">
             <span><span class="mos-pulse green"></span>Dynamic Site Telemetry</span>
-            <span id="admVizBadge" class="pill pill-blue">Live Distribution</span>
+            <div class="card-hdr-right">
+              <span id="admVizBadge" class="pill pill-blue">Live Distribution</span>
+              <button type="button" class="card-dl-btn no-export" title="Download Branded Telemetry Card" onclick="downloadBrandedCard('telemetry')"><svg viewBox="0 0 24 24"><path d="M12 3v13"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></button>
+            </div>
           </div>
           <div class="dyn-viz-grid">
             <div class="dyn-donut-wrap">
@@ -1329,17 +1471,18 @@
                   <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="11"></circle>
                   <circle id="vizRingSkilled" class="dyn-donut-seg" cx="50" cy="50" r="38" fill="none" stroke="#38bdf8" stroke-width="11" stroke-dasharray="0 239" stroke-linecap="butt"></circle>
                   <circle id="vizRingHelper" class="dyn-donut-seg" cx="50" cy="50" r="38" fill="none" stroke="#34d399" stroke-width="11" stroke-dasharray="0 239" stroke-dashoffset="0" stroke-linecap="butt"></circle>
+                  <circle id="vizRingSup" class="dyn-donut-seg" cx="50" cy="50" r="38" fill="none" stroke="#f59e0b" stroke-width="11" stroke-dasharray="0 239" stroke-dashoffset="0" stroke-linecap="butt"></circle>
                 </svg>
                 <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
                   <div id="vizDonutTotal" style="font-size:18px;font-weight:900;line-height:1;">0</div>
-                  <div style="font-size:9px;color:#93c5fd;text-transform:uppercase;letter-spacing:0.6px;margin-top:2px;">Active</div>
+                  <div style="font-size:8.5px;color:#93c5fd;text-transform:uppercase;letter-spacing:0.6px;margin-top:2px;">Total Site</div>
                 </div>
               </div>
               <div style="flex:1;min-width:0;">
                 <div style="font-size:11px;font-weight:800;letter-spacing:0.7px;text-transform:uppercase;color:#93c5fd;margin-bottom:8px;">Manpower Split</div>
                 <div class="dyn-legend-row"><span><span class="dyn-legend-dot" style="background:#38bdf8;"></span>Skilled</span><strong id="vizLegSkilled">0 (0%)</strong></div>
                 <div class="dyn-legend-row"><span><span class="dyn-legend-dot" style="background:#34d399;"></span>Helpers</span><strong id="vizLegHelper">0 (0%)</strong></div>
-                <div class="dyn-legend-row" style="margin-bottom:0;"><span><span class="dyn-legend-dot" style="background:#94a3b8;"></span>Supervisors</span><strong id="vizLegSup">0</strong></div>
+                <div class="dyn-legend-row" style="margin-bottom:0;"><span><span class="dyn-legend-dot" style="background:#f59e0b;"></span>Supervisors</span><strong id="vizLegSup">0 (0%)</strong></div>
               </div>
             </div>
             <div class="dyn-bars-wrap" id="vizDisciplineBars">
@@ -1348,50 +1491,88 @@
           </div>
         </div>
 
-        <div class="card">
+        <!-- WORK-CATEGORY BREAKDOWN CARD WITH BRANDED DOWNLOAD ARROW -->
+        <div id="card-adm-cat" class="card">
           <div class="card-title">
             <span>Work-Category Breakdown</span>
-            <span id="admCatSummaryBadge" class="pill pill-blue">All Disciplines</span>
+            <div class="card-hdr-right">
+              <span id="admCatSummaryBadge" class="pill pill-blue">All Disciplines</span>
+              <button type="button" class="card-dl-btn no-export" title="Download Branded Breakdown" onclick="downloadBrandedCard('category')"><svg viewBox="0 0 24 24"><path d="M12 3v13"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></button>
+            </div>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Work Category</th><th>Headcount</th><th>Skilled/Help</th><th>Jobs</th><th>Output</th><th>Prod</th></tr>
+                <tr><th>Work Category</th><th>Crew</th><th>Skilled / Help</th><th>Jobs</th><th>Output</th><th>Prod</th></tr>
               </thead>
               <tbody id="admCatSummaryTable"></tbody>
             </table>
           </div>
         </div>
 
-        <div class="card">
+        <!-- AREA-WISE MANPOWER DEPLOYMENT CARD (DESIGNATION BREAKUP + SUP CONTACTS + AUTO TOTAL + TBT PHOTO + BRANDED DOWNLOAD) -->
+        <div id="card-adm-area" class="card">
           <div class="card-title">
             <span>Area-Wise Manpower Deployment</span>
-            <span id="admAreaBadge" class="pill pill-blue">0 Areas</span>
+            <div class="card-hdr-right">
+              <span id="admAreaBadge" class="pill pill-blue">0 Areas</span>
+              <button type="button" class="card-dl-btn no-export" title="Download Branded Area Deployment (with TBT Photo)" onclick="downloadBrandedCard('area')"><svg viewBox="0 0 24 24"><path d="M12 3v13"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></button>
+            </div>
           </div>
           <div class="table-wrap">
             <table>
-              <thead>
-                <tr><th>Area / Dept</th><th>Scaff</th><th>Help</th><th>Sup</th><th>Total</th><th>Supervisors</th></tr>
+              <thead id="admAreaHead">
+                <tr><th>Area / Dept</th><th>Skilled</th><th>Helper</th><th>Total</th><th>Supervisor &amp; Contact</th></tr>
               </thead>
               <tbody id="admAreaTable"></tbody>
+              <tfoot id="admAreaFoot"></tfoot>
             </table>
+          </div>
+
+          <!-- TBT PHOTO UPLOAD FOR AREA-WISE DEPLOYMENT REPORT -->
+          <div class="tbt-box no-export">
+            <div class="tbt-top-row">
+              <div>
+                <div style="font-size:12px;font-weight:800;color:#0a1d37;">Toolbox Talk (TBT) Photo Attachment</div>
+                <div style="font-size:10.5px;color:#526581;">Upload daily TBT photo to include it in the branded Area-Wise Deployment download.</div>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <input type="file" id="admTbtInput" accept="image/*" class="hidden" onchange="handleTbtPhotoUpload(event)" />
+                <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('admTbtInput').click()">Upload TBT Photo</button>
+                <button type="button" id="admTbtDlBtn" class="btn btn-primary btn-sm hidden" onclick="downloadBrandedCard('area')">Download with TBT</button>
+              </div>
+            </div>
+            <div id="admTbtPreviewWrap" class="tbt-preview-wrap hidden">
+              <img id="admTbtPreviewImg" src="" alt="Daily TBT Photo" />
+              <div class="tbt-preview-cap">
+                <input type="text" id="admTbtCaption" class="inline-edit" style="flex:1;font-size:11.5px;font-weight:700;background:#fff;" value="Daily Morning Toolbox Talk (TBT) Briefing" oninput="saveTbtCaption()" />
+                <button type="button" class="btn btn-red btn-sm" style="padding:4px 8px;font-size:11px;" onclick="removeTbtPhoto()">Remove</button>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="card">
+        <!-- SUPERVISOR ATTENDANCE STATUS CARD WITH BRANDED DOWNLOAD ARROW -->
+        <div id="card-adm-sup" class="card">
           <div class="card-title">
             <span>Supervisor Attendance Status</span>
-            <span id="admSupBadge" class="pill pill-green">0 Present</span>
+            <div class="card-hdr-right">
+              <span id="admSupBadge" class="pill pill-green">0 Present</span>
+              <button type="button" class="card-dl-btn no-export" title="Download Branded Supervisor Attendance" onclick="downloadBrandedCard('supervisor')"><svg viewBox="0 0 24 24"><path d="M12 3v13"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg></button>
+            </div>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Supervisor</th><th>Status</th><th>Call</th></tr>
+                <tr><th>Supervisor</th><th>Contact</th><th>Status</th><th class="no-export">Action</th></tr>
               </thead>
               <tbody id="admSupTable"></tbody>
             </table>
           </div>
         </div>
+
+        <!-- Hidden Offscreen Stage for Branded Card Exports -->
+        <div id="cardExportStage" style="position:fixed;left:-9999px;top:0;width:820px;background:#ffffff;z-index:-1;"></div>
       </section>
 
       <!-- ===== ADMIN TAB 2: 2-SHEET BILLING & REPORTS ===== -->
@@ -2017,7 +2198,7 @@ window.__dprBootOk = true;
 /* ============================================================================
  * CONFIGURATION: Paste your deployed Google Apps Script Web App URL below.
  * ============================================================================ */
-const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwvtp-IhpD9R6PHFFndWpHXOuiZE0IiwISrux4MCHNBcRQq9exqpQLN6HQuwQPPXIxXrA/exec';
+const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxq5qD28gR7wbggVEBoVOuRqx1YAGrHI1KkxCMV4ys6ojlvEVIxPrNyvznHeyV_mdLA/exec';
 
 const CACHE_PREFIX = 'mos_cache_v40_';
 
@@ -7323,8 +7504,7 @@ function buildCorporateInvoiceHTML(s) {
 
   return `
     <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;color:#0a1d37;background:#ffffff;">
-      <div style="height:5px;background:linear-gradient(90deg,#0a1d37 0%,#1d4ed8 60%,#38bdf8 100%);"></div>
-            <div style="background:#ffffff;color:#0a1d37;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:2px solid #0a1d37;">
+      <div style="background:#ffffff;color:#0a1d37;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:2px solid #0a1d37;">
         <div style="display:flex;align-items:center;gap:13px;">
           ${(s.optLogo && logoSrc) ? `<img src="${logoSrc}" style="height:52px;max-width:108px;object-fit:contain;padding:2px;" />` : ''}
           <div>
@@ -7428,7 +7608,7 @@ exportCustomInvoicePDF = function() {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
-   // Clean White Header with Bottom Divider Line
+  // Clean White Corporate Header with Bottom Divider
   doc.setDrawColor(10, 29, 55);
   doc.setLineWidth(0.6);
   doc.line(14, 37, 196, 37);
@@ -7449,7 +7629,7 @@ exportCustomInvoicePDF = function() {
     doc.text('GSTIN: ' + s.companyGstin, tx, 31.5);
   }
 
-  // Right Document Title Box (No Fill)
+  // Right Document Title Box (Clean White, Navy Border)
   doc.setDrawColor(10, 29, 55);
   doc.setLineWidth(0.4);
   doc.roundedRect(142, 8.5, 54, 10.5, 1.5, 1.5, 'S');
@@ -7715,18 +7895,469 @@ switchView = function(viewId, forceRefresh, skipFetch) {
   }
 };
 
+
+// ============================================================================
+// MASTER OF SITE v4.3 — LIVE TELEMETRY FIX, DESIGNATION-WISE AREA DEPLOYMENT,
+// SUPERVISOR CONTACTS, AUTO TOTAL ROW, TBT PHOTO UPLOAD & BRANDED CARD EXPORTS
+// ============================================================================
+
+STATE.tbtPhotosByDate = STATE.tbtPhotosByDate || {};
+
+function getActiveAdmDate() {
+  return document.getElementById('admDate')?.value || (STATE.adminDashData && STATE.adminDashData.date) || STATE.today || new Date().toISOString().slice(0, 10);
+}
+
+function loadTbtPhotoForDate(dateStr) {
+  const key = 'mos_tbt_' + dateStr;
+  let obj = STATE.tbtPhotosByDate[dateStr];
+  if (!obj) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) obj = JSON.parse(raw);
+    } catch (e) {}
+    if (obj) STATE.tbtPhotosByDate[dateStr] = obj;
+  }
+  const wrap = document.getElementById('admTbtPreviewWrap');
+  const img = document.getElementById('admTbtPreviewImg');
+  const cap = document.getElementById('admTbtCaption');
+  const dlBtn = document.getElementById('admTbtDlBtn');
+  if (!wrap || !img) return;
+  if (obj && obj.dataUrl) {
+    img.src = obj.dataUrl;
+    if (cap) cap.value = obj.caption || ('Daily Toolbox Talk (TBT) — ' + dateStr);
+    wrap.classList.remove('hidden');
+    if (dlBtn) dlBtn.classList.remove('hidden');
+  } else {
+    img.src = '';
+    wrap.classList.add('hidden');
+    if (dlBtn) dlBtn.classList.add('hidden');
+  }
+}
+
+function handleTbtPhotoUpload(ev) {
+  const file = ev && ev.target && ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const dateStr = getActiveAdmDate();
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const tmpImg = new Image();
+    tmpImg.onload = function() {
+      const maxW = 1400;
+      let w = tmpImg.width, h = tmpImg.height;
+      if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+      const cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      const ctx = cv.getContext('2d');
+      ctx.drawImage(tmpImg, 0, 0, w, h);
+      const compressed = cv.toDataURL('image/jpeg', 0.85);
+      const caption = document.getElementById('admTbtCaption')?.value || ('Daily Toolbox Talk (TBT) — ' + dateStr);
+      const rec = { dataUrl: compressed, caption, uploadedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) };
+      STATE.tbtPhotosByDate[dateStr] = rec;
+      try { localStorage.setItem('mos_tbt_' + dateStr, JSON.stringify(rec)); } catch (err) {}
+      loadTbtPhotoForDate(dateStr);
+      toast('TBT photo attached for ' + dateStr + '.');
+    };
+    tmpImg.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+  ev.target.value = '';
+}
+
+function saveTbtCaption() {
+  const dateStr = getActiveAdmDate();
+  const rec = STATE.tbtPhotosByDate[dateStr];
+  if (!rec) return;
+  rec.caption = document.getElementById('admTbtCaption')?.value || '';
+  try { localStorage.setItem('mos_tbt_' + dateStr, JSON.stringify(rec)); } catch (err) {}
+}
+
+function removeTbtPhoto() {
+  const dateStr = getActiveAdmDate();
+  delete STATE.tbtPhotosByDate[dateStr];
+  try { localStorage.removeItem('mos_tbt_' + dateStr); } catch (err) {}
+  loadTbtPhotoForDate(dateStr);
+  toast('TBT photo removed.');
+}
+
+// Exact Live Telemetry Updater (Synced with categorySummary & supervisorStatus)
+updateAdminDynamicVisuals = function() {
+  const dash = STATE.adminDashData;
+  if (!dash) return;
+  const stats = dash.stats || {};
+  const supsList = dash.supervisorStatus || [];
+  const presentSups = supsList.filter(u => String(u.status || '').toLowerCase() === 'present').length;
+  const skilled = Number(stats.scaffolder || 0);
+  const helper = Number(stats.helper || 0);
+  const workersTotal = Number(stats.totalHeadcount || (skilled + helper));
+  const totalSite = workersTotal + presentSups;
+
+  const C = 2 * Math.PI * 38; // ~238.76
+  const denom = Math.max(1, skilled + helper + presentSups);
+  const skLen = (skilled / denom) * C;
+  const hpLen = (helper / denom) * C;
+  const spLen = (presentSups / denom) * C;
+
+  const rSk = document.getElementById('vizRingSkilled');
+  const rHp = document.getElementById('vizRingHelper');
+  const rSp = document.getElementById('vizRingSup');
+  if (rSk) {
+    rSk.setAttribute('stroke-dasharray', `${skLen.toFixed(1)} ${C.toFixed(1)}`);
+    rSk.setAttribute('stroke-dashoffset', '0');
+  }
+  if (rHp) {
+    rHp.setAttribute('stroke-dasharray', `${hpLen.toFixed(1)} ${C.toFixed(1)}`);
+    rHp.setAttribute('stroke-dashoffset', `${(-skLen).toFixed(1)}`);
+  }
+  if (rSp) {
+    rSp.setAttribute('stroke-dasharray', `${spLen.toFixed(1)} ${C.toFixed(1)}`);
+    rSp.setAttribute('stroke-dashoffset', `${(-(skLen + hpLen)).toFixed(1)}`);
+  }
+
+  const totEl = document.getElementById('vizDonutTotal');
+  if (totEl) totEl.textContent = totalSite;
+  const skPct = totalSite > 0 ? Math.round((skilled / totalSite) * 100) : 0;
+  const hpPct = totalSite > 0 ? Math.round((helper / totalSite) * 100) : 0;
+  const spPct = totalSite > 0 ? Math.round((presentSups / totalSite) * 100) : 0;
+
+  const lSk = document.getElementById('vizLegSkilled');
+  const lHp = document.getElementById('vizLegHelper');
+  const lSu = document.getElementById('vizLegSup');
+  if (lSk) lSk.textContent = `${skilled} (${skPct}%)`;
+  if (lHp) lHp.textContent = `${helper} (${hpPct}%)`;
+  if (lSu) lSu.textContent = `${presentSups} (${spPct}%)`;
+
+  const badge = document.getElementById('admVizBadge');
+  if (badge) {
+    const activeCat = STATE.adminCatFilter ? (typeof getCategoryByCode === 'function' ? getCategoryByCode(STATE.adminCatFilter).shortName : STATE.adminCatFilter) : 'All Disciplines';
+    badge.textContent = activeCat;
+  }
+
+  // Build exact live discipline bars from dash.categorySummary merged with configured categories
+  const barsHost = document.getElementById('vizDisciplineBars');
+  if (!barsHost) return;
+  const summaryMap = {};
+  (dash.categorySummary || []).forEach(c => {
+    summaryMap[String(c.code || '').toUpperCase()] = c;
+  });
+
+  const configured = typeof getWorkCategoriesList === 'function' ? getWorkCategoriesList() : [];
+  const merged = [];
+  const seen = {};
+  configured.forEach(cfg => {
+    const code = String(cfg.code || '').toUpperCase();
+    seen[code] = true;
+    const live = summaryMap[code];
+    merged.push({
+      code,
+      name: cfg.name || cfg.shortName || code,
+      headcount: live ? Number(live.headcount || 0) : 0,
+      jobs: live ? Number(live.jobs || 0) : 0,
+      totalQty: live ? Number(live.totalQty || 0) : 0,
+      unit: (live && live.unit) || cfg.unit || ''
+    });
+  });
+  (dash.categorySummary || []).forEach(c => {
+    const code = String(c.code || '').toUpperCase();
+    if (!seen[code]) {
+      merged.push({
+        code,
+        name: c.name || c.shortName || code,
+        headcount: Number(c.headcount || 0),
+        jobs: Number(c.jobs || 0),
+        totalQty: Number(c.totalQty || 0),
+        unit: c.unit || ''
+      });
+    }
+  });
+
+  const visibleCats = STATE.adminCatFilter
+    ? merged.filter(m => m.code === String(STATE.adminCatFilter).toUpperCase())
+    : merged;
+
+  const maxCrew = Math.max(1, ...visibleCats.map(c => c.headcount));
+  if (visibleCats.length === 0) {
+    barsHost.innerHTML = '<div style="font-size:12px;color:var(--muted);">No discipline data recorded for this date.</div>';
+    return;
+  }
+
+  barsHost.innerHTML = visibleCats.map(c => {
+    const pct = c.headcount > 0 ? Math.min(100, Math.max(10, Math.round((c.headcount / maxCrew) * 100))) : 2;
+    const qtyStr = c.totalQty > 0 ? ` · ${c.totalQty.toFixed(1)} ${c.unit}` : '';
+    const statText = `${c.headcount} crew · ${c.jobs} job${c.jobs === 1 ? '' : 's'}${qtyStr}`;
+    return `
+      <div class="dyn-bar-item">
+        <div class="dyn-bar-head">
+          <span>${esc(c.name)}</span>
+          <span style="color:#1d4ed8;">${esc(statText)}</span>
+        </div>
+        <div class="dyn-bar-track">
+          <div class="dyn-bar-fill" style="width:${pct}%;"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+};
+
+// Render Area-Wise Manpower Deployment with Exact Designation Breakup, Supervisor Contact No. & Auto-Calculated Grand Total
+function renderAreaDeploymentV43(date, data) {
+  const areas = data.areaSummary || [];
+  const supsList = data.supervisorStatus || [];
+  const supPhoneMap = {};
+  supsList.forEach(u => {
+    if (u.name) supPhoneMap[String(u.name).trim().toLowerCase()] = String(u.phone || '').trim();
+  });
+
+  const thead = document.getElementById('admAreaHead');
+  const tbody = document.getElementById('admAreaTable');
+  const tfoot = document.getElementById('admAreaFoot');
+  const badge = document.getElementById('admAreaBadge');
+  if (badge) badge.textContent = `${areas.length} Area${areas.length === 1 ? '' : 's'}`;
+  if (!thead || !tbody || !tfoot) return;
+
+  // Determine active designations dynamically (exact designation-wise breakup!)
+  let desigs = Array.isArray(data.allDesignations) && data.allDesignations.length > 0 ? data.allDesignations.slice() : [];
+  if (desigs.length === 0) {
+    const dSet = new Set();
+    areas.forEach(a => {
+      if (a.designations && typeof a.designations === 'object') {
+        Object.keys(a.designations).forEach(k => dSet.add(k));
+      }
+    });
+    desigs = Array.from(dSet);
+  }
+  const hasExactDesigs = desigs.length > 0;
+
+  if (areas.length === 0) {
+    thead.innerHTML = '<tr><th>Area / Dept</th><th>Skilled</th><th>Helper</th><th>Total</th><th>Supervisor &amp; Contact</th></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:14px;">No check-ins recorded for ' + esc(date) + '.</td></tr>';
+    tfoot.innerHTML = '';
+    return;
+  }
+
+  // Header row
+  if (hasExactDesigs) {
+    thead.innerHTML = '<tr><th>Area / Dept</th>' +
+      desigs.map(d => `<th style="text-align:center;">${esc(d)}</th>`).join('') +
+      '<th style="text-align:center;">Total</th><th>Supervisor &amp; Contact</th></tr>';
+  } else {
+    thead.innerHTML = '<tr><th>Area / Dept</th><th style="text-align:center;">Skilled</th><th style="text-align:center;">Helper</th><th style="text-align:center;">Sup</th><th style="text-align:center;">Total</th><th>Supervisor &amp; Contact</th></tr>';
+  }
+
+  // Totals accumulator
+  const colTotals = {};
+  if (hasExactDesigs) desigs.forEach(d => { colTotals[d] = 0; });
+  let totSk = 0, totHp = 0, totSp = 0, grandTotal = 0;
+
+  tbody.innerHTML = areas.map(a => {
+    const rowTotal = Number(a.total || 0);
+    grandTotal += rowTotal;
+
+    // Build Supervisor + Contact No. block
+    let supList = [];
+    if (Array.isArray(a.supervisorDetails) && a.supervisorDetails.length > 0) {
+      supList = a.supervisorDetails;
+    } else if (a.supervisors) {
+      supList = String(a.supervisors).split(',').map(s => s.trim()).filter(Boolean).map(n => ({
+        name: n,
+        phone: supPhoneMap[n.toLowerCase()] || ''
+      }));
+    }
+    const supHtml = supList.length === 0 ? '<span style="color:var(--muted);">-</span>' : supList.map(s => `
+      <div class="sup-contact-item">
+        <strong style="color:#0a1d37;font-size:11.5px;">${esc(s.name)}</strong>
+        ${s.phone ? `<a class="sup-phone-link" href="tel:${escAttr(s.phone)}">${esc(s.phone)}</a>` : '<span style="font-size:10px;color:#94a3b8;">No phone</span>'}
+      </div>
+    `).join('');
+
+    if (hasExactDesigs) {
+      const dm = a.designations || {};
+      const cells = desigs.map(d => {
+        const v = Number(dm[d] || 0);
+        colTotals[d] += v;
+        return `<td style="text-align:center;font-weight:${v > 0 ? '700' : '400'};color:${v > 0 ? '#0a1d37' : '#94a3b8'};">${v}</td>`;
+      }).join('');
+      return `<tr>
+        <td><strong>${esc(a.area)}</strong><div style="font-size:10px;color:var(--muted);">${esc(a.department || '')}</div></td>
+        ${cells}
+        <td style="text-align:center;font-weight:900;color:#1d4ed8;">${rowTotal}</td>
+        <td>${supHtml}</td>
+      </tr>`;
+    } else {
+      const sk = Number(a.scaffolder || 0), hp = Number(a.helper || 0), sp = Number(a.supervisor || 0);
+      totSk += sk; totHp += hp; totSp += sp;
+      return `<tr>
+        <td><strong>${esc(a.area)}</strong><div style="font-size:10px;color:var(--muted);">${esc(a.department || '')}</div></td>
+        <td style="text-align:center;font-weight:700;">${sk}</td>
+        <td style="text-align:center;font-weight:700;">${hp}</td>
+        <td style="text-align:center;">${sp}</td>
+        <td style="text-align:center;font-weight:900;color:#1d4ed8;">${rowTotal}</td>
+        <td>${supHtml}</td>
+      </tr>`;
+    }
+  }).join('');
+
+  // Auto-calculated Grand Total Footer Row
+  if (hasExactDesigs) {
+    tfoot.innerHTML = '<tr><td>GRAND TOTAL MANPOWER</td>' +
+      desigs.map(d => `<td style="text-align:center;">${colTotals[d]}</td>`).join('') +
+      `<td style="text-align:center;font-size:13px;">${grandTotal}</td><td>${areas.length} Active Area${areas.length === 1 ? '' : 's'}</td></tr>`;
+  } else {
+    tfoot.innerHTML = `<tr><td>GRAND TOTAL MANPOWER</td><td style="text-align:center;">${totSk}</td><td style="text-align:center;">${totHp}</td><td style="text-align:center;">${totSp}</td><td style="text-align:center;font-size:13px;">${grandTotal}</td><td>${areas.length} Active Area${areas.length === 1 ? '' : 's'}</td></tr>`;
+  }
+}
+
+// Render Clean Corporate Supervisor Attendance Table (with Contact Column, no cheap emoji)
+function renderSupervisorTableV43(data) {
+  const sups = data.supervisorStatus || [];
+  const sBody = document.getElementById('admSupTable');
+  const sBadge = document.getElementById('admSupBadge');
+  const presentCnt = sups.filter(u => String(u.status || '').toLowerCase() === 'present').length;
+  if (sBadge) sBadge.textContent = `${presentCnt}/${sups.length} Present`;
+  if (!sBody) return;
+  if (sups.length === 0) {
+    sBody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);">No active supervisors configured.</td></tr>';
+    return;
+  }
+  sBody.innerHTML = sups.map(u => {
+    const isP = String(u.status || '').toLowerCase() === 'present';
+    const ph = String(u.phone || '').trim();
+    return `
+      <tr>
+        <td><strong>${esc(u.name)}</strong></td>
+        <td style="font-size:11.5px;color:#1d4ed8;font-weight:700;">${ph ? esc(ph) : '-'}</td>
+        <td><span class="pill ${isP ? 'pill-green' : 'pill-red'}">${isP ? 'PRESENT' : 'ABSENT'}</span></td>
+        <td class="no-export">${ph ? `<a class="btn btn-outline btn-sm" style="padding:5px 10px;text-decoration:none;" href="tel:${escAttr(ph)}">Call</a>` : '-'}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// Hook cleanly into renderAdminDashboardData so ALL cards always stay 100% in sync!
+if (typeof renderAdminDashboardData === 'function') {
+  const _origRenderDashV42 = renderAdminDashboardData;
+  renderAdminDashboardData = function(date, data, fromCache) {
+    _origRenderDashV42(date, data, fromCache);
+    if (STATE.adminDashData) {
+      STATE.adminDashData.categorySummary = data.categorySummary || [];
+      STATE.adminDashData.allDesignations = data.allDesignations || [];
+      STATE.adminDashData.areaSummary = data.areaSummary || [];
+      STATE.adminDashData.supervisorStatus = data.supervisorStatus || [];
+    }
+    const kpiPill = document.getElementById('admKpiDatePill');
+    if (kpiPill) kpiPill.textContent = date;
+    updateAdminDynamicVisuals();
+    renderAreaDeploymentV43(date, data);
+    renderSupervisorTableV43(data);
+    loadTbtPhotoForDate(date);
+  };
+}
+
+// Universal Branded Card Export Engine (Small Download Arrow Button on EVERY Card)
+async function downloadBrandedCard(cardKey) {
+  if (typeof html2canvas === 'undefined') return toast('Image library loading...', true);
+  const metaMap = {
+    kpis:       { elId: 'card-adm-kpis',         title: 'EXECUTIVE SITE KPI SUMMARY',      file: 'Site_KPI_Summary' },
+    telemetry:  { elId: 'admDynamicVisualsCard', title: 'DYNAMIC SITE TELEMETRY',          file: 'Site_Telemetry' },
+    category:   { elId: 'card-adm-cat',          title: 'WORK-CATEGORY BREAKDOWN',         file: 'Work_Category_Breakdown' },
+    area:       { elId: 'card-adm-area',         title: 'AREA-WISE MANPOWER DEPLOYMENT',   file: 'Area_Manpower_Deployment' },
+    supervisor: { elId: 'card-adm-sup',          title: 'SUPERVISOR ATTENDANCE STATUS',    file: 'Supervisor_Attendance' }
+  };
+  const m = metaMap[cardKey];
+  if (!m) return;
+  const srcCard = document.getElementById(m.elId);
+  const stage = document.getElementById('cardExportStage');
+  if (!srcCard || !stage) return;
+
+  const c = STATE.config || {};
+  const dateStr = getActiveAdmDate();
+  const logoSrc = typeof getActiveLogoSrc === 'function' ? getActiveLogoSrc() : '';
+  const compName = (c.companyName || 'MASTER OF SITE').toUpperCase();
+  const siteInfo = [c.siteName ? ('Site: ' + c.siteName) : '', c.clientName ? ('Client: ' + c.clientName) : ''].filter(Boolean).join('  |  ');
+
+  // Clone card and strip interactive-only controls
+  const clone = srcCard.cloneNode(true);
+  clone.style.margin = '0';
+  clone.style.boxShadow = 'none';
+  clone.style.border = '1px solid #cbd5e1';
+  clone.querySelectorAll('.no-export').forEach(n => n.remove());
+  clone.querySelectorAll('.table-wrap').forEach(tw => {
+    tw.style.overflow = 'visible';
+    tw.style.maxWidth = 'none';
+  });
+
+  // For Area-Wise Manpower Deployment, attach TBT Photo if uploaded!
+  let tbtBlockHtml = '';
+  if (cardKey === 'area') {
+    const tbt = STATE.tbtPhotosByDate && STATE.tbtPhotosByDate[dateStr];
+    if (tbt && tbt.dataUrl) {
+      tbtBlockHtml = `
+        <div style="margin-top:14px;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;background:#ffffff;">
+          <div style="background:#0a1d37;color:#ffffff;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;letter-spacing:0.4px;">
+            <span>TOOLBOX TALK (TBT) PHOTOGRAPHIC RECORD</span>
+            <span style="color:#93c5fd;font-size:11px;">${esc(dateStr)}${tbt.uploadedAt ? ' · ' + esc(tbt.uploadedAt) : ''}</span>
+          </div>
+          <div style="padding:10px;background:#f8fbff;text-align:center;">
+            <img src="${tbt.dataUrl}" style="max-width:100%;max-height:420px;border-radius:6px;object-fit:contain;display:block;margin:0 auto;" />
+            <div style="margin-top:8px;font-size:12px;font-weight:700;color:#0a1d37;">${esc(tbt.caption || 'Daily Toolbox Talk (TBT) Briefing')}</div>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  stage.innerHTML = `
+    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;background:#ffffff;color:#0a1d37;padding:20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;padding-bottom:14px;margin-bottom:16px;border-bottom:2.5px solid #0a1d37;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          ${logoSrc ? `<img src="${logoSrc}" style="height:48px;max-width:100px;object-fit:contain;" />` : ''}
+          <div>
+            <div style="font-size:17px;font-weight:900;color:#0a1d37;letter-spacing:0.4px;">${esc(compName)}</div>
+            ${siteInfo ? `<div style="font-size:11.5px;color:#475569;margin-top:2px;">${esc(siteInfo)}</div>` : ''}
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:13px;font-weight:900;color:#1d4ed8;letter-spacing:0.5px;">${esc(m.title)}</div>
+          <div style="font-size:11.5px;font-weight:700;color:#0a1d37;margin-top:2px;">Date: ${esc(dateStr)}</div>
+        </div>
+      </div>
+      <div id="cardExportBodySlot"></div>
+      ${tbtBlockHtml}
+      <div style="margin-top:14px;padding-top:8px;border-top:1px solid #cbd5e1;display:flex;justify-content:space-between;font-size:10px;color:#64748b;">
+        <span>${esc(compName)} · Verified Site Operations Report</span>
+        <span>Generated: ${new Date().toLocaleString()}</span>
+      </div>
+    </div>
+  `;
+  stage.querySelector('#cardExportBodySlot').appendChild(clone);
+
+  showLoader('Generating Branded Report...');
+  try {
+    const cv = await html2canvas(stage, { scale: 2.4, backgroundColor: '#ffffff', useCORS: true });
+    const a = document.createElement('a');
+    a.download = `${m.file}_${dateStr}.png`;
+    a.href = cv.toDataURL('image/png', 0.96);
+    a.click();
+    toast(`${m.title} downloaded with company branding.`);
+  } catch (e) {
+    toast('Failed to generate branded card image.', true);
+  } finally {
+    stage.innerHTML = '';
+    hideLoader();
+  }
+}
+
 // PWA SERVICE WORKER REGISTRATION & OLD CACHE CLEANUP (v4.1 MASTER OF SITE)
 // ============================================================================
 if ('caches' in window) {
   caches.keys().then(keys => {
     keys.forEach(k => {
-      if (k !== 'mos-v4.2') caches.delete(k).catch(() => {});
+      if (k !== 'mos-v4.3') caches.delete(k).catch(() => {});
     });
   }).catch(() => {});
 }
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js?v=mos42').then(reg => {
+    navigator.serviceWorker.register('./sw.js?v=mos43').then(reg => {
       if (reg && reg.update) reg.update().catch(() => {});
     }).catch(() => {});
   });
